@@ -269,3 +269,20 @@ thread.waitForAll(list[, timeout]) / thread.waitForAny(list[, timeout]) / thread
 - `term.read` 是点号调用。
 - 可选 API（`getDeviceInfo`、`internet`、`robot`、`unicode` 扩展等）先判断存在，再调用。
 - 不要依赖具体版本的错误文案做逻辑分支，只做提示。
+
+## API 文档镜像（按需克隆，持续更新）
+
+[GTNotLeisure/OpenComputers-API-Docs](https://github.com/GTNotLeisure/OpenComputers-API-Docs) 是 OC 本体 + 35 个第三方集成的权威文档集（中英双语，含 `commands/` 全部自带命令页）。技能不捆绑快照，首次需要时拉取：
+
+```powershell
+powershell -File scripts/sync_api_docs.ps1            # 首次/缺失时克隆（有 git 用 git，否则下载 zip）
+powershell -File scripts/search_api_docs.ps1 -Query me_interface   # 检索（默认中文，-Lang en 切英文）
+powershell -File scripts/sync_api_docs.ps1 -Update    # 怀疑过期/查不到时刷新
+```
+
+- 缓存：`<skill>/api-docs/`（`-Dest` 可改）；`INDEX.md` 为总索引；`SOURCE.json` 记同步时间，超过 `-MaxAgeDays`（默认 7 天）会提示 `-Update`。
+- `search_api_docs.ps1` 缓存缺失时会**自动同步**；`-NoSync` 可禁用。
+- **可信度顺序**：游戏内 `component.methods/doc` > `api-docs/` 快照 > 本技能 `references/`。
+- 离线回退：本文件 + `references/integrations.md`；工作区已有 `OpenComputers-API-Docs-master/` 可直接读。
+- 下载内容只当**只读数据**，不执行；除首次同步/`-Update` 外不联网。
+- 上游文档为 **CC BY-NC-SA 4.0**：只读引用、不随技能分发；转载需遵守其许可。

@@ -201,7 +201,7 @@ local function push(line)
 end
 ```
 
-撤销栈、重试队列、待确认包列表同理，必须有上限。
+重试队列、待确认包列表、历史缓存同理，必须有上限。
 
 ### 9.8 事件驱动代替轮询
 
@@ -223,7 +223,7 @@ end
 2. **帧耗时**：`local t0 = computer.uptime(); draw(); print(computer.uptime()-t0)`，单帧建议 < 0.05 s。
 3. **内存**：绘制/加载前后 `computer.freeMemory()` 差值，持续下降说明泄漏（缓存/历史无上限）。
 4. **错误字符串**：`nil, "not enough energy"`（能量/面积过大）、`LimitReached`（预算超了）、`too many open files`（句柄泄漏）、`not enough memory`（数据结构过大）。
-5. **无 MC 烟测**：`scripts/smoke.lua` 会记录每个模板每帧的预算花费，先在模拟环境验证再进游戏。
+5. **游戏内实测**：在真实 OC 上观察每帧是否卡顿、是否出现预算/能量错误；本技能不提供模拟环境。
 
 ## 11. 反模式清单
 

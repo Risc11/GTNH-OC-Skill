@@ -61,7 +61,7 @@ local function readAll(path)
 end
 ```
 
-编辑器/查看器不要一次性把大文件全部展开成行表；先 `fs.size` 判断，超过阈值拒绝或只加载前 N KB。
+查看器不要一次性把大文件全部展开成行表；先 `fs.size` 判断，超过阈值拒绝或只加载前 N KB。
 
 ## 4. 原子保存（断电安全）
 
@@ -86,58 +86,7 @@ end
 
 要点：临时文件放同一目录（同文件系统）；先关闭再替换；失败时保留临时文件并报告；不要边写边改动原文件。
 
-## 5. 文本编辑器实现要点
-
-一个轻量编辑器（`templates/file-editor.lua` 是完整示例）的结构：
-
-- **数据**：`lines` 数组 + `cursor = {row, col}` + `scroll`；只保留当前文件内容，不保留不可控的撤销历史（最多 N 步）。
-- **加载**：读文件 → 按 `\n` 切行 → 去掉行尾 `\r`；文件超过上限（如 256 KB 或 `freeMemory()/4` 对应行数）拒绝并提示。
-- **窗口**：内容区 = `h - 2` 行（标题 + 状态栏）；只渲染可见行。
-- **光标**：列以字节索引；纯 ASCII 安全；要支持中文时按 `unicode.wlen` 计算显示列，并用 `unicode.sub` 移动。
-- **按键**：
-  - 可打印字符：`key_down` 的 `char` 非空时插入；
-  - `back/delete/enter/left/right/up/down/home/end`：用 `keyboard.keys` 的键码（**退格键名是 `back`**）；
-  - `Ctrl+S` 保存（`kb.isControlDown()` + `code == keys.s`），`Ctrl+Q` 退出（有未保存修改时确认）。
-- **渲染**：维护 `shadow[row]`，内容变化的行才 `gpu.set`；状态栏单独更新；每帧只改 1～2 行。
-- **保存**：用上面的原子保存；成功后状态栏提示，失败显示原因。
-- **退出**：恢复前景/背景色；关闭文件句柄。
-
-### 行编辑逻辑（简化）
-
-```lua
-local function insert(ch)
-  local line = lines[cursor.row] or ""
-  lines[cursor.row] = line:sub(1, cursor.col - 1) .. ch .. line:sub(cursor.col)
-  cursor.col = cursor.col + #ch
-  dirty = true
-end
-
-local function newline()
-  local line = lines[cursor.row] or ""
-  lines[cursor.row] = line:sub(1, cursor.col - 1)
-  table.insert(lines, cursor.row + 1, line:sub(cursor.col))
-  cursor.row, cursor.col = cursor.row + 1, 1
-  dirty = true
-end
-```
-
-删除、退格同理，注意 `cursor.col` 边界与 `#line + 1`。
-
-### 渲染差异
-
-```lua
-local function renderRow(y, text)
-  text = text:sub(1, w)                  -- 纯 ASCII；含中文用 unicode.wtrunc
-  if shadow[y] ~= text then
-    shadow[y] = text
-    gpu.set(1, y, text)
-  end
-end
-```
-
-每帧先把行补空格到宽度，避免上一帧残留。
-
-## 6. 命令行程序与安装器
+## 5. 命令行程序与安装器
 
 ### 参数
 
@@ -186,7 +135,7 @@ h:close()
 
 EEPROM 只放 4 KB 内的引导代码（默认 BIOS 跑 `init.lua`）。长时间运行的程序不要塞进 EEPROM，放磁盘 `/usr/bin`。
 
-## 7. 日志与轮转
+## 6. 日志与轮转
 
 ```lua
 local LOG = "/home/myapp.log"
@@ -206,14 +155,14 @@ end
 
 注意：每次 `size` 有开销；可每 N 次写检查一次；`/tmp` 只有 64 KB，日志放 `/home` 或数据盘。
 
-## 8. 路径与安全
+## 7. 路径与安全
 
 - 用户输入的路径先 `fs.canonical` 规范化，拒绝包含 `..` 逃逸出应用目录的路径；
 - 下载/网络内容不直接 `load` 执行；先写临时文件、校验大小与来源；
 - 写文件前检查目标是否为目录、磁盘空间是否足够（`spaceUsed/spaceTotal`）；
 - 并发写同一文件用 `/tmp/<name>.lock` 加锁（创建失败即认为已有实例），退出时删除。
 
-## 9. 多文件工程的层次
+## 8. 多文件工程的层次
 
 ```text
 myapp/
@@ -221,9 +170,8 @@ myapp/
   config.lua        -- 默认配置（可被 /etc/myapp.cfg 覆盖）
   lib/util.lua      -- 日志、断言、路径、字符串
   lib/ui.lua        -- 屏幕布局与渲染
-  lib/state.lua     -- 业务状态（纯数据，方便烟测）
+  lib/state.lua     -- 业务状态（纯数据，便于单独核对）
   install.lua       -- 安装到 /usr/bin
-  tests/smoke.lua   -- mock 烟测
 ```
 
-原则：**入口薄、逻辑纯、渲染独立**。`lib/state.lua` 不依赖 `gpu`，可以在无屏幕环境测试；`lib/ui.lua` 只做"状态 → 屏幕"的映射。
+原则：**入口薄、逻辑纯、渲染独立**。`lib/state.lua` 不依赖 `gpu`，可以先在纸面/桌面核对逻辑；`lib/ui.lua` 只做"状态 → 屏幕"的映射。运行行为在游戏内实测。

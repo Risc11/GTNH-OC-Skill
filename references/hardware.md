@@ -61,6 +61,31 @@ end
 
 注意 `gpu.maxResolution()` 是 GPU 与屏幕的共同上限，小屏幕会把它拉低；用它算 UI 布局正合适，但不要用它反推 GPU 等级。
 
+### 完整探测片段（程序启动时跑一次并缓存）
+
+```lua
+local component = require("component")
+local computer  = require("computer")
+
+local function probe()
+  local info = {
+    w = 50, h = 16, depth = 1,          -- 默认按 T1 兜底
+    ram = computer.totalMemory(),
+    free = computer.freeMemory(),        -- 字节，已按架构缩放
+  }
+  if component.isAvailable("gpu") then
+    local gpu = component.gpu
+    info.w, info.h = gpu.maxResolution() -- GPU 与已绑定屏幕的共同上限
+    info.depth = gpu.maxDepth()
+    info.vram  = gpu.totalMemory()       -- 单位：字符格数
+  end
+  return info
+end
+```
+
+- 探测有开销，**只在启动做一次**并缓存结果，不要每帧调。
+- `component.isAvailable(type)` 判断后再取 `component.<type>`；需要指定某个组件时用 `component.proxy(addr)`。
+
 ## 3. 降级设计
 
 推荐以 **T1 可用** 为底线，功能按档位加码：
@@ -79,7 +104,7 @@ end
 ## 4. 常见硬件组合与建议
 
 - **T1 电脑 + T1 屏**：只做单屏状态面板/控制台；不要做图形界面或动画；程序尽量常驻低刷新。
-- **T2 电脑 + T2 屏**：通用配置，菜单/编辑器/仪表盘都可行；注意 80×25 的布局密度。
+- **T2 电脑 + T2 屏**：通用配置，菜单/仪表盘都可行；注意 80×25 的布局密度。
 - **T3 电脑 + T3 屏**：可以做大表格、多栏、简单图表；仍要控制重绘面积。
 - **服务器机架**：性能=服务器等级，组件数更多；适合常驻服务，但每台服务器仍是独立预算。
 - **机器人/无人机/微控制器**：无屏幕或小屏，程序应无 UI、纯逻辑，输出走网络或红石。

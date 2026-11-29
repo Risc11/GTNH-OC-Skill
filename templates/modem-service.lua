@@ -13,16 +13,19 @@ local LOG        = "/home/modem-service.log"
 local LOG_MAX    = 64 * 1024
 local MAX_CLIENTS = 16
 local MAX_CMD    = 64
+local LOG_CHECK_EVERY = 20    -- 每 N 次写日志才检查一次大小，省 fs.size 开销
 
 local modem = component.isAvailable("modem") and component.modem or error("需要 modem 组件")
 local clients = {}
+local logWrites = 0
 
 local function log(msg)
   local h = fs.open(LOG, "a")
   if not h then return end
   h:write(os.date("%H:%M:%S") .. " " .. tostring(msg) .. "\n")
   h:close()
-  if (fs.size(LOG) or 0) > LOG_MAX then
+  logWrites = logWrites + 1
+  if logWrites % LOG_CHECK_EVERY == 0 and (fs.size(LOG) or 0) > LOG_MAX then
     fs.remove(LOG .. ".1")
     fs.rename(LOG, LOG .. ".1")
   end
@@ -54,6 +57,8 @@ local function handle(from, cmd)
     for _ in pairs(clients) do n = n + 1 end
     reply(from, "status", n, computer.uptime())
   elseif cmd == "stop" then
+    -- 演示：任何来源都能停服。生产环境必须加白名单/口令校验，
+    -- 例如比对 from == CONTROL_ADDR，或要求带正确 token 才返回 "stop"。
     return "stop"
   end
 end

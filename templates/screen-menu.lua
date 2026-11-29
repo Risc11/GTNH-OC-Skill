@@ -137,7 +137,7 @@ local function main()
     draw(gpu)
   end
 
-  gpu.setForeground(FG)
+  gpu.setForeground(0xFFFFFF)
   gpu.setBackground(0x000000)
 end
 

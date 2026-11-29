@@ -22,7 +22,6 @@ if (-not $Dest) { $Dest = Join-Path $skillRoot 'api-docs' }
 $required = @(
   'OPENCOMPUTERS-API-INDEX.md',
   'opencomputers-api-zh/README.md',
-  'opencomputers-api-en/README.md',
   'opencomputers-api-zh/integrations/README.md'
 )
 
@@ -84,7 +83,9 @@ function Build-Index([string]$root) {
   [void]$sb.AppendLine('')
   [void]$sb.AppendLine('- `OPENCOMPUTERS-API-INDEX.md` - coverage and counts')
   [void]$sb.AppendLine('- `opencomputers-api-zh/README.md` - Chinese docs root')
-  [void]$sb.AppendLine('- `opencomputers-api-en/README.md` - English docs root')
+  if (Test-Path (Join-Path $root 'opencomputers-api-en/README.md')) {
+    [void]$sb.AppendLine('- `opencomputers-api-en/README.md` - English docs root')
+  }
   [void]$sb.AppendLine('- `opencomputers-api-zh/appendix/component-list.md` - all component names')
   [void]$sb.AppendLine('')
   [void]$sb.AppendLine('## Section counts (zh)')

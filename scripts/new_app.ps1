@@ -25,7 +25,6 @@ if ((Test-Path $dest) -and -not $Force) {
 
 New-Item -ItemType Directory -Force -Path $dest | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $dest 'lib') | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $dest 'tests') | Out-Null
 
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
@@ -44,33 +43,7 @@ Get-ChildItem -Path $tplDir -Recurse -File | ForEach-Object {
   Write-Text $target $content
 }
 
-# Copy the smoke-test environment so the project can test itself.
-Copy-Item (Join-Path $skillRoot 'scripts/mock_oc.lua') (Join-Path $dest 'tests/mock_oc.lua') -Force
-Copy-Item (Join-Path $skillRoot 'scripts/smoke.lua')    (Join-Path $dest 'tests/smoke.lua') -Force
-
-$testLua = @'
--- tests/app.lua - project smoke test: start, log, quit, budget.
-return function(Mock, skillDir)
-  local root = skillDir:gsub("tests[/\\]$", "")
-  local m = Mock.new({ w = 80, h = 25, tier = 2 })
-  m:key("q", 16)
-  m:interrupt()
-
-  local ok, err = m:run(root .. "init.lua")
-  assert(ok, "init crashed: " .. tostring(err))
-
-  local log = m:readFile("/home/{{NAME}}.log")
-  assert(log and log:find("start") and log:find("stop"), "log incomplete: " .. tostring(log))
-
-  local budgetOk, msg = m:budgetOk(0.5)
-  assert(budgetOk, "budget exceeded: " .. msg)
-  return string.format("maxCost=%.4f", m.stats.maxFrameCost)
-end
-'@
-Write-Text (Join-Path $dest 'tests/app.lua') $testLua.Replace('{{NAME}}', $Name)
-
 Write-Host "Generated: $dest"
 Write-Host "Next steps:"
-Write-Host "  cd `"$dest`""
-Write-Host "  powershell -File `"$PSScriptRoot/check_lua.ps1`" -Path `"$dest`""
-Write-Host "  lua53 tests/smoke.lua tests/app.lua"
+Write-Host "  powershell -File `"$PSScriptRoot/check_lua.ps1`" -Path `"$dest`"   # syntax only"
+Write-Host "  then install and test inside Minecraft (/usr/bin/$Name)."

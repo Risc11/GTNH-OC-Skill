@@ -10,7 +10,6 @@ OpenComputers / OpenOS 程序骨架，由 `opencomputers-lua` 技能脚手架生
   config.lua       默认配置
   lib/util.lua     日志与格式化工具（不依赖 GPU）
   install.lua      安装到 /usr/bin/{{NAME}}/ 并写启动器
-  tests/           无 Minecraft 烟测
 ```
 
 ## 安装与运行
@@ -34,13 +33,17 @@ install.lua
 
 开机自启：在 `/home/.shrc` 追加一行 `{{NAME}}`（OpenOS shell 不支持 `&` 后台符号；需要常驻服务时改用 `/etc/rc.d/`）。
 
-## 测试
+## 检查
 
-```bash
-lua53 tests/smoke.lua tests/app.lua
+```powershell
+powershell -File scripts/check_lua.ps1 -Path <本项目目录>
 ```
 
-烟测使用模拟 OC 环境，检查启动、日志、屏幕操作预算；不替代游戏内实测。
+只做 Lua 语法检查；运行行为在游戏内实测（本技能不提供 mock/烟测）。
+
+## 如何运行 Lua 片段
+
+OpenOS 的 shell 是命令解释器，不能直接粘 Lua 语句。先输入 `lua` 进入交互模式，或把片段写成 `.lua` 文件再执行。
 
 ## 性能提示
 

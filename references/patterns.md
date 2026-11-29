@@ -2,6 +2,36 @@
 
 所有模式都以"低负载、可验证、可恢复"为前提。示例是骨架，按需裁剪。
 
+## 0. 最小主程序骨架
+
+任何交互式程序的基础结构：探测 → 事件循环（带让出点）→ 清理 → 出错兜底。
+
+```lua
+local component = require("component")
+local event     = require("event")
+local computer  = require("computer")
+
+local function cleanup() pcall(function()
+  local gpu = component.isAvailable("gpu") and component.gpu
+  if gpu then gpu.setForeground(0xFFFFFF); gpu.setBackground(0x000000) end
+end) end
+
+local function main()
+  -- 初始化：探测硬件、载入配置、缓存组件代理
+  while true do
+    local name = event.pull(1.0)          -- 1 秒让出点，也兼做定时刷新
+    if name == "interrupted" then break end
+    -- 分发事件；只有状态变化才重绘
+  end
+end
+
+local ok, err = xpcall(main, debug.traceback)
+cleanup()
+if not ok then print("运行失败: " .. tostring(err)) end
+```
+
+要点：循环里永远有 `event.pull`/`os.sleep`；`xpcall` 包住主流程；`cleanup` 无条件执行（成功失败都恢复屏幕）。
+
 ## 1. 常驻服务骨架
 
 ```lua
@@ -70,6 +100,20 @@ end
 - 单包超过 `modem.maxPacketSize()` 就分片（`seq/total`）；
 - 所有来自网络的值都要 `tonumber`/`type` 校验，长度截断；
 - 协议版本字段放第一位，便于升级。
+
+## 通信最小化原则（游戏内 vs 外部）
+
+游戏内 OC 的通信**只做最简、实用**；重活（复杂协议、持久化、多端协调、鉴权、可视化）放**外部**（桌面程序或外部服务）。游戏内只保留：
+
+- **固定端点**：端口固定、地址可配置（点对点填地址，或广播）；不搞自动发现/多跳路由，除非确实需要。
+- **纯文本或简单值**：`serialization` 只用于小表；复杂结构拆成多条简单消息或放外部。
+- **低频心跳**：`event.timer(≥5s)` 一次，不要每秒广播；心跳只证明"我在线"。
+- **超时即断线**：每次 `event.pull(timeout)`，超时视为断线，重连退避（1/2/4… 上限 30s）；不做复杂状态协商。
+- **校验与限长**：所有网络值 `tonumber`/`type` 校验，长度截断（`MAX_CMD`）；单包 ≤ `modem.maxPacketSize()`，长数据分片。
+- **有界 pending**：客户端待确认表上限（如 32）+ 超时删除。
+- **收到即处理**：不在主循环里同步做重活；重活转外部或丢给线程/队列。
+
+模板：`templates/modem-service.lua`（服务端）、`templates/modem-client.lua`（客户端）。
 
 ## 3. 配置
 
@@ -177,23 +221,21 @@ end
 
 ## 7. 日志轮转
 
-见 `openos-files.md` 第 7 节；生产环境检查周期设为每 20 次写入一次，日志文件上限 64～256 KB。
+见 `openos-files.md` 第 6 节；生产环境检查周期设为每 20 次写入一次，日志文件上限 64～256 KB。
 
-## 8. 测试（无 Minecraft）
+## 8. 测试
 
 ```bash
-# 语法检查（Windows 自带 powershell 即可；有 pwsh 也可用 pwsh）
+# 只做语法检查（本技能不做 mock/烟测）
 powershell -File scripts/check_lua.ps1 -Path myapp
-# 烟测：用模拟环境跑模板/程序
-lua53 scripts/smoke.lua tests/menu.lua
 ```
 
 测试原则：
 
-- 业务逻辑与 UI 分离：`lib/state.lua` 可在无屏幕下断言；
-- 每个测试模拟"事件序列 + 期望输出"（屏幕文本、文件内容、发包记录、每帧预算）；
-- 覆盖边界：空数据、满页、超长行、非法输入、断电保存失败；
-- 性能断言：单帧屏幕操作成本 ≤ 目标预算 × 0.5。
+- 业务逻辑与 UI 分离，便于单独核对与替换；
+- 运行行为**在游戏内实测**：启动、写文件、发包、每帧是否卡顿；
+- 边界靠人工确认：空数据、满页、超长行、非法输入、保存失败；
+- 交付前在真实 OC 上跑一遍，观察 `not enough energy`、超时被杀、屏幕撕裂。
 
 ## 9. 发布检查清单
 
@@ -203,7 +245,7 @@ lua53 scripts/smoke.lua tests/menu.lua
 - [ ] 文件/日志/队列/缓存都有上限；
 - [ ] 保存是原子的；异常路径关闭句柄；
 - [ ] 端口/路径/配置可改，不写死；
-- [ ] `luac` 通过、mock 烟测通过；
+- [ ] `luac` 语法通过；
 - [ ] 安装/自启方式写进 README；
 - [ ] 退出/崩溃后屏幕颜色恢复。
 
