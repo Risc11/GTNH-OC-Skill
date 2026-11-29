@@ -1,0 +1,11 @@
+# On-demand cloned API docs (clone with scripts/sync_api_docs.ps1; never commit)
+api-docs/
+
+# Local artifacts
+*.zip
+*.log
+Thumbs.db
+.DS_Store
+
+# Local auth/setup files (never commit)
+.github-token
