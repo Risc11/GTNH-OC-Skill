@@ -44,7 +44,7 @@ scripts/              语法检查、项目脚手架、API 文档同步与检索
 
 提示词：
 
-> 克隆 [Risc11/GTNH-OC-Skill](https://github.com/Risc11/GTNH-OC-Skill) 并安装为 skill。
+> 克隆https://github.com/Risc11/GTNH-OC-Skill 并安装为 skill。
 
 或从 [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases) 下载 `OCskill-v1.0.0.zip`，解压后得到 `opencomputers-lua/` 目录，放进 skill 目录即可。
 
@@ -62,7 +62,7 @@ scripts/              语法检查、项目脚手架、API 文档同步与检索
 powershell -File scripts/run_checks.ps1 -LuaBin <Lua5.3目录>
 ```
 
-只做脚本 ASCII 与 Lua 语法检查；**不做 mock/烟测**，运行行为以游戏内实测为准。
+只做脚本 ASCII 与 Lua 语法检查；运行行为以游戏内实测为准。
 
 ### 许可
 
