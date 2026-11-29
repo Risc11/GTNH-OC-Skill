@@ -96,9 +96,11 @@ local shell = require("shell")
 local params, options = shell.parse(...)
 ```
 
-### 安装器（`templates/app/install.lua` 模板）
+### 安装器
 
 注意：`shell.resolve` 只在 PATH 里找**文件**（会跳过目录），所以多文件程序不能只装成 `/usr/bin/<name>/`；要额外写一个启动器 `/usr/bin/<name>.lua`，这样输入 `name` 才能运行。
+
+> 单文件程序直接放 `/usr/bin/<name>.lua` 即可，不需要目录和启动器——OC 程序绝大多数是单文件，**优先单文件**。
 
 ```lua
 local fs = require("filesystem")
@@ -121,7 +123,7 @@ h:write('dofile("' .. dst .. '/init.lua")\n')
 h:close()
 ```
 
-安装后提示用户运行 `name`，或把 `name` 追加到 `/home/.shrc` 实现开机自启（去重）。单文件程序直接放 `/usr/bin/<name>.lua` 即可，不需要目录和启动器。
+安装后提示用户运行 `name`，或把 `name` 追加到 `/home/.shrc` 实现开机自启（去重）。
 
 ### 开机自启的三种方式
 

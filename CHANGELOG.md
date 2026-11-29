@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 — 2026-11-29
+
+瘦身与去重 / Slimming and de-duplication。
+
+- 删除多文件工程骨架（`templates/app/`）与 `scripts/new_app.ps1`：OC 程序以单文件为主，多文件+安装器属过度设计。
+- `references/automation.md` 并入 `references/patterns.md` §11（自动化轮询闭环），减少重复。
+- `references/hardware.md` 去掉与 `performance.md` 重复的内存/硬盘/预算表，改为交叉引用。
+- `references/patterns.md` 开头明确：骨架是**一种可行写法**，不是标准结构；结构按任务自行组织，只需满足红线。
+
 ## 1.0.0 — 2026-11-29
 
 首个可用版本 / First usable release。
@@ -13,11 +22,11 @@
 
 - `references/commands.md`：OpenOS 自带命令速查（78 条，含真实语法；`wget`/`lua`/`edit`/`rc`/`oppm`/`components`…），并把"能命令行解决就不写 Lua"提升为铁律。
 - `references/transfer.md`：PC → OC 文件传输。含 GTNH `config/OpenComputers.cfg` 的 `internet.filteringRules` 实测默认值（默认 deny 私有网段）、最小放行改法、低性能影响要点（`wget -Q`）、失败文案对照、降级通道。
-- `references/automation.md`：自动化约束（轮询、状态机、返回检查、有界退避、看门狗）。
+- `references/patterns.md`：增加最小主程序骨架与自动化轮询闭环。
+- `references/hardware.md`：增加完整探测片段（`freeMemory` / VRAM / 色深）。
+- `references/api.md`：增加 API 文档镜像的同步/检索流程。
 - `templates/automation.lua`：简单轮询自动化模板。
 - `templates/modem-client.lua`：最简通信客户端模板。
-- `references/api.md` 增加 API 文档镜像的同步/检索流程。
-- `references/patterns.md` 增加最小主程序骨架；`references/hardware.md` 增加完整探测片段。
 
 **移除 / Removed**
 

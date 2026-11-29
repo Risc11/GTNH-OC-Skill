@@ -22,7 +22,7 @@ OC 是**资源受限**环境：每 tick 调用预算、KB 级内存、MB 级磁�
 | 简单自动化 | 红石/机器/AE 轮询闭环 → `templates/automation.lua` |
 | 常驻服务 / 通信 | modem 服务端 / 最简客户端 → `templates/modem-service.lua`、`modem-client.lua` |
 | 文件导入 | PC→OC 优先 `wget` → `references/transfer.md` |
-| 系统工具 | 批量脚本、安装器 → `templates/app/` |
+| 系统工具 | 批量脚本、文件操作 → 先用自带命令（`references/commands.md`） |
 
 只要合成配方/方块参数/硬件选购 → 不属于本技能。
 
@@ -75,11 +75,10 @@ OC 是**资源受限**环境：每 tick 调用预算、KB 级内存、MB 级磁�
 | `references/hardware.md` | 档位参数、探测、降级策略 |
 | `references/api.md` | API 签名、API 文档同步与检索流程 |
 | `references/transfer.md` | PC→OC 传文件：wget、配置放行、失败文案 |
-| `references/automation.md` | 自动化约束：状态机、返回检查、退避、看门狗 |
-| `references/patterns.md` | 服务骨架、协议、配置、日志、错误处理 |
+| `references/patterns.md` | 主循环/服务骨架、协议、配置、日志、错误处理、**自动化轮询闭环** |
 | `references/openos-files.md` | 文件系统、流、原子保存、安装与自启 |
 | `references/ui.md` | GPU/term 绘制、触摸、脏区重绘、双缓冲 |
 | `references/components.md` | 组件能力与开销 |
 | `references/integrations.md` | AE2/GT/IC2 等第三方组件 |
-| `templates/` | 菜单、自动化、modem 服务端/客户端、多文件骨架 |
-| `scripts/` | 语法检查、脚手架、API 文档同步与检索 |
+| `templates/` | 菜单、自动化、modem 服务端/客户端 |
+| `scripts/` | 语法检查、API 文档同步与检索 |

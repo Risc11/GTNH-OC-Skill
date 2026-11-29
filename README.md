@@ -24,8 +24,7 @@ references/           按需查阅的完整参考
   hardware.md         各档位硬件参数、探测与降级
   api.md              API 签名 + API 文档同步/检索流程
   transfer.md         PC → OC 传文件（wget、配置放行、失败文案）
-  automation.md       自动化约束（状态机、返回检查、退避、看门狗）
-  patterns.md         主循环/服务骨架、协议、配置、日志、错误处理
+  patterns.md         主循环/服务骨架、协议、配置、日志、错误处理、自动化闭环
   openos-files.md     文件系统、流、原子保存、安装与自启
   ui.md               GPU/term 绘制、触摸、脏区重绘、双缓冲
   components.md       组件能力与开销
@@ -87,8 +86,7 @@ references/           Full references, read on demand
   hardware.md         Hardware tiers, probing, graceful degradation
   api.md              Verified API signatures + API doc sync/search flow
   transfer.md         PC → OC file transfer (wget, config allow-list, errors)
-  automation.md       Automation constraints (state machine, return checks, backoff)
-  patterns.md         Main-loop/service skeletons, protocol, config, logging
+  patterns.md         Main-loop/service skeletons, protocol, config, logging, automation loop
   openos-files.md     Filesystem, streams, atomic save, install, autostart
   ui.md               GPU/term drawing, touch, dirty-region redraw, double buffering
   components.md       Component capabilities and costs
