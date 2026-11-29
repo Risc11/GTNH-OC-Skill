@@ -42,7 +42,7 @@ scripts/              语法检查、项目脚手架、API 文档同步与检索
 
 提示词：
 
-> 克隆 [Risc11/GTNH-OC-Skill](https://github.com/Risc11/GTNH-OC-Skill) 并安装为 skill。
+> 克隆 https://github.com/Risc11/GTNH-OC-Skill 并安装为 skill。
 
 或从 [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases) 下载 `OCskill-v1.0.0.zip`，解压后得到 `opencomputers-lua/` 目录，放进 skill 目录即可。
 
@@ -104,7 +104,7 @@ scripts/              Syntax check, scaffolding, API doc sync and search
 
 Prompt:
 
-> Clone [Risc11/GTNH-OC-Skill](https://github.com/Risc11/GTNH-OC-Skill) and install it as a skill.
+> Clone https://github.com/Risc11/GTNH-OC-Skill and install it as a skill.
 
 Or download `OCskill-v1.0.0.zip` from [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases), extract it, and drop the resulting `opencomputers-lua/` folder into your skills directory.
 
