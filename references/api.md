@@ -262,7 +262,7 @@ thread.waitForAll(list[, timeout]) / thread.waitForAny(list[, timeout]) / thread
 
 机器人与无人机不能直接访问外部组件（需要无线网卡/红石卡）。
 
-## 版本差异与红线
+## 版本差异与硬约束
 
 - `component.list` 返回**表**（带迭代器语法），不是纯迭代函数；写 `for addr, type in component.list() do` 或 `pairs(...)` 都可以。
 - `filesystem.open` **没有 `"rw"` 模式**，追加用 `"a"`/`"ab"`。

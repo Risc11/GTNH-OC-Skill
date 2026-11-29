@@ -95,25 +95,9 @@ modem.broadcast(9000, "ping")
 | `tps_card` | 服务器 TPS 查询 |
 | `gt_machine` / `me_*` | GTNH 常见扩展组件，方法通过 `tostring(proxy.method)` 或 `component.doc` 查询，不要写死 |
 
-## 组件访问封装
+## 组件访问事实
 
-```lua
-local component = require("component")
-
-local cache = {}
-local function get(type)
-  if cache[type] ~= nil then return cache[type] or nil end
-  local proxy = component.isAvailable(type) and component.getPrimary(type) or nil
-  cache[type] = proxy or false
-  return proxy or nil
-end
-
-local function call(proxy, method, ...)
-  if not proxy then return nil, "missing component" end
-  local f = proxy[method]
-  if not f then return nil, "missing method: " .. method end
-  return pcall(f, ...)
-end
-```
-
-原则：**启动时探测并缓存**；运行中组件可能被拆走，绘制/调用失败时捕获错误并重新探测一次，不要无限重试。
+- `component.list()` 每次调用都会新建一张表；`component.proxy(addr)` 有内部缓存，但首次拿代理开销明显。
+- 运行中组件可能被拆走：调用会返回 `nil, reason` 或抛错，需要处理，不能无限重试。
+- 可选组件先 `component.isAvailable(type)`；多同类组件用 `component.proxy(addr)` 精确绑定，不要依赖"第一个"。
+- 组件被移除/加入会发 `component_removed` / `component_added` 事件；切换首选组件会触发 `component_available` / `component_unavailable`。

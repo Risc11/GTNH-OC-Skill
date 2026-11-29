@@ -1,8 +1,8 @@
--- automation.lua — 简单轮询自动化骨架（无屏幕）
+-- automation.lua — 简单轮询自动化示例（无屏幕）
+-- 用途：红石条件 → 红石输出；换成 AE/GT/transposer/robot 时改 readCondition/applyAction 两处即可。
+-- 注意：这是一种可行写法，不是规定结构；简单需求只取其中需要的要点，不必照抄退避/电量/xpcall。
 -- 游戏内 OC 的主要用途是"简单自动化"：周期探测一个条件，满足时执行一个动作。
--- 默认示例：红石输入侧(左)为条件，红石输出侧(右)为动作。
--- 换成 AE/GT/transposer/robot：只改 readCondition() / applyAction()，循环骨架不变。
--- 约束：组件启动时缓存、只写变化、每循环让出、失败退避有界、电量余量、pcall 兜底。
+-- 约束来自技能的事实与硬约束：组件启动时缓存、只写变化、每循环让出、失败退避有界、电量余量、pcall 兜底。
 
 local component = require("component")
 local event     = require("event")

@@ -5,7 +5,7 @@
 OpenComputers / OpenOS / GTNH 的 Lua 开发技能（DSH skill）。
 A DSH skill for OpenComputers / OpenOS / GTNH Lua development.
 
-**当前版本 / Current version:** `1.0.0` — 见 [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases) 下载 `OCskill-v1.0.0.zip`。
+**当前版本 / Current version:** `1.1.0` — 发布包见 [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases)，解压后把 `opencomputers-lua/` 放进 skill 目录即可。
 
 ---
 
@@ -13,27 +13,30 @@ A DSH skill for OpenComputers / OpenOS / GTNH Lua development.
 
 ### 这是什么
 
- **OpenComputers（OC / OpenOS / GTNH 整合包）Lua 开发技能**。
+**OpenComputers（OC / OpenOS / GTNH 整合包）Lua 开发技能**。
+
+### 设计原则
+
+- 只提供三类内容：**事实**（API、预算、命令、坑）、**硬约束**（违反会失败）、**可选项**（按需求升级）。
+- 不规定实现方向：没有必须照抄的骨架、代码风格或目录结构；简单需求不需要状态机、配置层、日志轮转。
+- 保留标准：删掉它会让模型更容易写错（事实）→ 保留；只是规定"怎么写"（处方/风格）→ 不收。
+
 ### 内容
 
 ```text
-SKILL.md              技能入口（每次对话加载，已精简到 ~6 KB）
-references/           按需查阅的完整参考
+SKILL.md              技能入口：优先级、事实速记、适用判据、最小配方、硬约束
+references/           按需查阅的事实与边界
   commands.md         OpenOS 自带命令速查（78 条，wget/lua/edit/rc/oppm…）
-  performance.md      每 tick 预算、GPU 成本、优化手法
-  hardware.md         各档位硬件参数、探测与降级
-  api.md              API 签名 + API 文档同步/检索流程
-  transfer.md         PC → OC 传文件（wget、配置放行、失败文案）
-  patterns.md         主循环/服务骨架、协议、配置、日志、错误处理、自动化闭环
-  openos-files.md     文件系统、流、原子保存、安装与自启
-  ui.md               GPU/term 绘制、触摸、脏区重绘、双缓冲
-  components.md       组件能力与开销
+  performance.md      四个预算、GPU 成本表、内存/磁盘/事件上限、反模式
+  hardware.md         各档位参数、探测与降级事实
+  api.md              API 签名与行为、版本差异
+  transfer.md         PC → OC 传文件（wget、配置放行、错误文案）
+  patterns.md         自动化/通信的事实、边界、常见场景、反模式
+  openos-files.md     文件系统 API、路径、自启、断电安全
+  ui.md               GPU/term 事实、事件签名、成本与降级
+  components.md       组件方法清单与开销
   integrations.md     AE2/GT/IC2 等第三方组件
-templates/            可直接用的模板
-  screen-menu.lua     触摸菜单（脏区重绘）
-  automation.lua      简单轮询自动化（红石/机器/AE）
-  modem-service.lua   modem 服务端
-  modem-client.lua    modem 最简客户端
+templates/            可选示例（一种可行写法，不是规定结构）
 scripts/              语法检查、API 文档同步与检索
 ```
 
@@ -43,7 +46,7 @@ scripts/              语法检查、API 文档同步与检索
 
 > 克隆 https://github.com/Risc11/GTNH-OC-Skill 并安装为 skill。
 
-或从 [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases) 下载 `OCskill-v1.0.0.zip`，解压后得到 `opencomputers-lua/` 目录，放进 skill 目录即可。
+或从 [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases) 下载发布包，解压后得到 `opencomputers-lua/` 目录，放进 skill 目录即可。
 
 ### 用法示例
 
@@ -71,30 +74,30 @@ powershell -File scripts/run_checks.ps1 -LuaBin <Lua5.3目录>
 
 ### What this is
 
-A **DSH skill for OpenComputers (OC / OpenOS / GTNH) Lua development**. Its core rule is **pick the implementation from the performance budget first, then write code** — and **prefer the in-game built-in commands over writing Lua**.
+A **DSH skill for OpenComputers (OC / OpenOS / GTNH) Lua development**.
 
-OC computers are resource-constrained: a per-tick call budget, KB-scale RAM, MB-scale disks, a limited number of screen operations per tick, and a hard 5-second watchdog. This skill encodes those limits as checklists, red lines, and ready-to-adapt templates.
+### Design principles
+
+- Only three kinds of content: **facts** (APIs, budgets, commands, pitfalls), **hard constraints** (violate them and the program fails), and **optional choices** (upgrade per need).
+- No prescribed direction: no mandatory skeleton, code style, or directory layout; simple needs do not call for a state machine, config layer, or log rotation.
+- Keep rule: if removing it makes the model more likely to write wrong code (a fact) → keep; if it only dictates *how* to write (a prescription/style) → drop.
 
 ### Contents
 
 ```text
-SKILL.md              Skill entry point (loaded every turn, slimmed to ~6 KB)
-references/           Full references, read on demand
-  commands.md         Built-in OpenOS commands (78: wget/lua/edit/rc/oppm…) 
-  performance.md      Per-tick budget, GPU cost model, optimization
-  hardware.md         Hardware tiers, probing, graceful degradation
-  api.md              Verified API signatures + API doc sync/search flow
-  transfer.md         PC → OC file transfer (wget, config allow-list, errors)
-  patterns.md         Main-loop/service skeletons, protocol, config, logging, automation loop
-  openos-files.md     Filesystem, streams, atomic save, install, autostart
-  ui.md               GPU/term drawing, touch, dirty-region redraw, double buffering
-  components.md       Component capabilities and costs
+SKILL.md              Entry: priorities, quick facts, task routing, minimal recipes, hard constraints
+references/           Facts and boundaries, read on demand
+  commands.md         Built-in OpenOS commands (78: wget/lua/edit/rc/oppm…)
+  performance.md      Four budgets, GPU cost tables, memory/disk/event limits, anti-patterns
+  hardware.md         Hardware tiers, probing, degradation facts
+  api.md              API signatures and behavior, version differences
+  transfer.md         PC → OC file transfer (wget, config allow-list, error messages)
+  patterns.md         Automation/communication facts, boundaries, scenarios, anti-patterns
+  openos-files.md     Filesystem API, paths, autostart, power-loss safety
+  ui.md               GPU/term facts, event signatures, cost and degradation
+  components.md       Component methods and costs
   integrations.md     3rd-party mods (AE2/GT/IC2/…)
-templates/            Ready-to-use templates
-  screen-menu.lua     Touch menu with dirty-region redraw
-  automation.lua      Simple polling automation (redstone/machine/AE)
-  modem-service.lua   Modem server
-  modem-client.lua    Minimal modem client
+templates/            Optional examples (one possible way, not a required structure)
 scripts/              Syntax check, API doc sync and search
 ```
 
@@ -104,7 +107,7 @@ Prompt:
 
 > Clone https://github.com/Risc11/GTNH-OC-Skill and install it as a skill.
 
-Or download `OCskill-v1.0.0.zip` from [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases), extract it, and drop the resulting `opencomputers-lua/` folder into your skills directory.
+Or download the release package from [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases), extract it, and drop the resulting `opencomputers-lua/` folder into your skills directory.
 
 ### Example prompts
 

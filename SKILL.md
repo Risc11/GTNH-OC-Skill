@@ -6,79 +6,87 @@ whenToUse: "为 OpenComputers / OpenOS / GTNH-OC 写或排查 Lua 程序：屏�
 
 # OpenComputers Lua 开发
 
-OC 是**资源受限**环境：每 tick 调用预算、KB 级内存、MB 级磁盘、显卡每 tick 有限次屏幕操作、5 秒不让出就被杀。**先算预算，再选实现。**
+OC 是**资源受限**环境：每 tick 调用预算、KB 级内存、MB 级磁盘、显卡每 tick 有限次屏幕操作、5 秒不让出就被杀。
 
-三条铁律：
+本技能提供**事实、硬约束与可选项**，不规定实现形状。
 
-1. **先用自带命令**：`wget`、`edit`、`ls/list`、`find`、`grep`、`rc`、`oppm`、`components`、`resolution`、`redstone`… 能用命令解决就不写 Lua。
-2. **按性能选型**：能不用屏幕就不用；能用 `term` 就不用 `gpu`；要界面就脏区重绘、整行写。
-3. **默认不讲即假设**：按满配 T3 直接给方案，不等玩家回答；需要确认的事做成一段可粘贴的自检片段。
+## 优先级
+
+1. 用户的实际需求与既有约束（机器档位、屏幕尺寸、语言、代码量、交互方式）。
+2. **硬约束**：违反会直接失败（被杀、卡服、OOM、换机器即崩）。
+3. 其余都是事实与可选项。需求简单时少写结构——不要为了"规范"加状态机、配置层、日志轮转、测试脚手架。
+
+## 事实速记
+
+| 事实 | 数值 / 行为 |
+|---|---|
+| 每 tick 调用预算 | T1 0.5 / T2 1.0 / T3 1.5，取所有 CPU/内存部件的平均值 |
+| 超预算 | 抛 `LimitReached`，程序暂停到下一 tick |
+| 屏幕成本 | `gpu.set` 等按**调用次数**收费，与字符串长度无关；整行写算 1 次 |
+| 时间 | 单次不让出超过 5 秒会被强制终止 |
+| 默认满配 T3 | 160×50 / 256 色 / 768 KB 内存 / 4 MB 磁盘；探测到低配再降级 |
+| 内存与磁盘 | 内存 KB 级；`/tmp` 64 KB 且重启清空；每文件系统 16 个打开句柄 |
+| 组件 | 每个组件首次 `proxy` 开销明显，代理与地址启动时取一次 |
+| 能量 | 屏幕/文件/网络/机器人每次操作都耗能，电量不足时返回 `nil, "not enough energy"` |
 
 ## 适用判据
 
-| 任务 | 产物 |
+| 任务 | 先看 |
 |---|---|
-| 屏幕 UI / 仪表盘 | 触摸菜单、状态面板 → `templates/screen-menu.lua` |
-| 简单自动化 | 红石/机器/AE 轮询闭环 → `templates/automation.lua` |
-| 常驻服务 / 通信 | modem 服务端 / 最简客户端 → `templates/modem-service.lua`、`modem-client.lua` |
-| 文件导入 | PC→OC 优先 `wget` → `references/transfer.md` |
-| 系统工具 | 批量脚本、文件操作 → 先用自带命令（`references/commands.md`） |
+| 屏幕 UI / 仪表盘 | `references/ui.md`、`references/performance.md` |
+| 简单自动化 | `references/patterns.md`、`templates/automation.lua` |
+| 常驻服务 / 通信 | `references/patterns.md`、`templates/modem-service.lua`、`modem-client.lua` |
+| 文件导入 | `references/transfer.md`（优先 `wget`） |
+| 系统工具 / 命令行 | `references/commands.md`（能用自带命令就不写 Lua） |
+| API 签名 / 行为 | `references/api.md`、`references/components.md` |
+| 第三方模组组件 | `references/integrations.md` |
 
-只要合成配方/方块参数/硬件选购 → 不属于本技能。
+只要合成配方 / 方块参数 / 硬件选购 → 不属于本技能。
 
-## 工作流
+## 最小配方（够用即可，需要时再升级）
 
-**0. 目标机器**：默认满配 T3（160×50/256 色、768 KB 内存、4 MB 硬盘、预算 1.5/tick）；用户说明低配/机器人/微控制器才降档。设计按 T3，代码必须探测并自动降级。
-
-**1. 探测**：启动时探测一次并缓存（`maxResolution`/`maxDepth`/`freeMemory`/`isAvailable`）。在 OC 上跑 Lua 片段要先输 `lua` 进交互模式，或写成 `.lua` 文件运行——`sh` 是命令解释器，**不能**直接把 Lua 语句粘到命令行。简单探测直接用命令：`components`、`lshw`、`free`、`address`。
-
-**2. 算预算**：每 tick 预算 T1=0.5 / T2=1.0 / T3=1.5；`gpu.set` 按**调用次数**计费（整行写算 1 次）。草稿先答：每帧几次屏幕操作？每秒几帧？常驻内存多大？默认 1～2 帧/秒、只重绘变化行、预留 50% 余量。详见 `references/performance.md`。
-
-**3. 选骨架**：
-
-| 需求 | 首选 | 避免 |
+| 需求 | 最小做法 | 升级时机 |
 |---|---|---|
-| 纯文本 / 命令行 | `term` + `shell.execute` | 手工 `gpu` 绘制 |
-| 菜单 / 仪表盘 | `gpu` + 脏区重绘 + 事件循环 | 每帧整屏 `fill` |
-| 自动化 | 缓存组件 + `event.pull(interval)` + 只写变化 | 循环里 `component.list()`、不查返回值、无限重试 |
-| 通信 | `modem.open` + 事件驱动 + 低频心跳，重活放外部 | 每秒广播、复杂协议、无超时重连 |
-| PC→OC 传文件 | `wget -Q URL /home/x` + PC 起 HTTP 服务 | 自己写下载器、逐块打印进度 |
-| 数据记录 | 追加写 + 定长轮转 | 内存里无限 `table.insert` |
-| 长任务 | 分块处理 + 每步让出 | 单次循环超过 5 秒 |
-| 第三方集成 | `component.list/methods` 探测 + 按地址 `proxy` | 硬编码 `component.me_interface` |
+| 红石条件 → 输出 | 缓存 `redstone` 代理；`event.pull(1)` 轮询；只在目标值变化时写 | 多阶段 / 断点恢复 → 状态机 |
+| 状态面板 | `term` 定时差异刷新 | 要定位 / 颜色 / 局部更新 → `gpu` 行级写 |
+| 周期性任务 | `event.timer` | 需跨重启继续 → 自启脚本 |
+| 单文件导入 | `wget -Q URL /home/x` | 要校验 / 续传 / 自定义头 → 外部 HTTP 服务 |
+| 两台机通信 | modem 固定端口 + 一条命令 | 多端 / 发现 / 复杂协议 → 外部服务 |
+| 常驻服务 | 事件循环 + 退出清理 | 单次任务 → 不必常驻 |
 
-**4. 实现要点**：缓存组件代理（不在循环里查）；每个循环 ≤2 秒必有阻塞让出点；所有外部输入校验（`tonumber`/类型/长度）；可选组件 `isAvailable` + 降级路径；不整文件读入（`read` ≤2048 B 分块）；日志/队列/缓存全部有上限；主流程 `xpcall`，出错恢复屏幕颜色。
+## 工作方式（按需取用，不是必走流程）
 
-**5. 文件与系统**：程序放 `/usr/bin`；配置 `/etc/<name>.cfg`；临时数据 `/tmp`（64 KB、重启清空）；自启用 `/home/.shrc` 或 `/etc/rc.d/`；保存用原子替换（temp → close → 删旧 → rename）；挂载点目录名带尾斜杠。
+- **默认不讲即假设**：按满配 T3 直接给方案，不等玩家回答；需要确认的事做成一段可粘贴的自检片段（含怎么进 `lua` 模式）。
+- 需要探测时只探一次并缓存：`components`、`lshw`、`free`、`address`，或 `component.isAvailable` / `gpu.maxResolution`。
+- 先查自带命令能否直接完成（`references/commands.md`）。
+- 需要界面时再算屏幕预算；常态 1～2 帧/秒、只重绘变化行。
+- 交付写清：档位要求、安装/启动方式、每帧屏幕操作量、已知限制。
+- 验证只有语法检查：`scripts/check_lua.ps1 -Path <目录>`（一键 `scripts/run_checks.ps1`）。**不做 mock/烟测**，运行行为在游戏内实测：`not enough energy`、`too many open files`、`not enough memory`、5 秒超时、界面卡顿。
 
-**6. 验证**：唯一自动化环节是语法检查 `powershell -File scripts/check_lua.ps1 -Path <目录>`（一键版 `scripts/run_checks.ps1`）。**不做 mock/烟测**，运行行为在游戏内实测：`not enough energy`、`too many open files`、`not enough memory`、5 秒超时、界面卡顿。
+## 硬约束（违反即失败；这是后果，不是风格）
 
-**7. 交付**：写清档位与最低要求、安装/启动方式、每帧屏幕操作量、已知限制；需要玩家确认的事给**可粘贴自检片段**（含怎么进 `lua` 模式）。
-
-## 红线（出现即改）
-
-1. 每帧整屏 `fill` + 全量重绘
-2. 每帧 `bitblt` 或每帧 `component.list()`
-3. 单次循环/文件操作可能超过 5 秒不让出
-4. 把整个文件/日志/网络历史读进内存
-5. 没有上限的重试、队列、缓存
-6. 用 `gpu.set` 逐字符写
-7. 把 `require("colors")` 当作必然可用
-8. 硬编码分辨率、色深、磁盘容量、组件地址
+1. 单次循环 / 文件操作超过 5 秒不让出 → 被杀，可能留下未清理的屏幕。
+2. 每帧整屏 `fill` + 全量重绘，或每帧 `bitblt` → 预算超支、卡顿。
+3. 循环里 `component.list()` / `component.proxy()` → 每 tick 建表，预算与内存双耗。
+4. 把整个文件 / 日志 / 网络历史读进内存 → OOM。
+5. 没有上限的重试、队列、缓存、日志 → 内存 / 磁盘 / 能耗失控。
+6. 硬编码分辨率、色深、磁盘容量、组件地址 → 换机器即崩。
+7. 用 `gpu.set` 逐字符写 → 调用次数爆（整行一次写的成本相同）。
+8. 把 `require("colors")` 当作必然可用 → 部分环境不存在，红屏。
 
 ## 参考资料（按需读，不要一次全读）
 
-| 文件 | 什么时候读 |
+| 文件 | 内容 |
 |---|---|
-| `references/commands.md` | **先查**：自带命令能否直接完成 |
-| `references/performance.md` | 算预算、优化手法、测量 |
-| `references/hardware.md` | 档位参数、探测、降级策略 |
-| `references/api.md` | API 签名、API 文档同步与检索流程 |
-| `references/transfer.md` | PC→OC 传文件：wget、配置放行、失败文案 |
-| `references/patterns.md` | 主循环/服务骨架、协议、配置、日志、错误处理、**自动化轮询闭环** |
-| `references/openos-files.md` | 文件系统、流、原子保存、安装与自启 |
-| `references/ui.md` | GPU/term 绘制、触摸、脏区重绘、双缓冲 |
-| `references/components.md` | 组件能力与开销 |
+| `references/commands.md` | OpenOS 自带命令（78 条），**先查** |
+| `references/performance.md` | 四个预算、GPU 成本表、内存/磁盘/事件上限、反模式 |
+| `references/hardware.md` | 档位参数、探测方法、降级事实 |
+| `references/api.md` | API 签名与行为、版本差异 |
+| `references/transfer.md` | PC→OC 传文件：`wget`、配置放行、错误文案 |
+| `references/patterns.md` | 自动化与通信的事实、边界、常见场景、反模式 |
+| `references/openos-files.md` | 文件系统 API、路径、自启、断电安全 |
+| `references/ui.md` | GPU/term 事实、事件签名、成本与降级 |
+| `references/components.md` | 组件方法清单与开销 |
 | `references/integrations.md` | AE2/GT/IC2 等第三方组件 |
-| `templates/` | 菜单、自动化、modem 服务端/客户端 |
+| `templates/` | 可选示例：一种写法，不是规定结构 |
 | `scripts/` | 语法检查、API 文档同步与检索 |

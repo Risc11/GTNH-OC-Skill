@@ -6,7 +6,7 @@
 
 **不要**先问"装 internet 卡了吗 / 文件多大 / 磁盘剩多少"再等回答——玩家可能长时间不在。默认按"已装 internet 卡、文件不大、磁盘够用"给完整方案，同时附一段**自检片段**让玩家自己确认，缺什么按第 8 节降级。
 
-## 1. 铁律：先试最简方案
+## 1. 方案优先级（先试最简）
 
 | 顺序 | 方案 | 何时用 |
 |---|---|---|
@@ -160,45 +160,15 @@ sha256sum /home/foo.lua
 
 ## 6. 需要自定义时（次选）
 
-只有以下情况才自己写：
+只有以下情况才自己写：需要带自定义请求头 / POST；需要边下边解析（不落盘）；需要断点续传（`wget` 不支持）。
 
-- 需要带自定义请求头 / POST；
-- 需要边下边解析（不落盘）；
-- 需要断点续传（`wget` 不支持）。
+`internet` 的 API 事实（签名见 `references/api.md`）：
 
-写法仍遵守技能红线：
-
-```lua
-local internet = require("internet")
-local fs = require("filesystem")
-
-local function fetch(url, path, limit)
-  local req, why = internet.request(url)
-  if not req then return nil, why end
-  while not req.finishConnect() do os.sleep(0.05) end      -- 必须轮询，不能忙等
-  local code = select(1, req.response())
-  if code ~= 200 then req.close(); return nil, "HTTP " .. tostring(code) end
-  local tmp = path .. ".part"
-  local h = assert(fs.open(tmp, "w"))
-  local total = 0
-  while true do
-    local chunk = req.read(2048)                            -- 单次读取上限由 maxReadBuffer 决定
-    if not chunk then break end
-    if #chunk > 0 then
-      total = total + #chunk
-      if total > limit then h:close(); fs.remove(tmp); req.close(); return nil, "too large" end
-      h:write(chunk)
-    else
-      os.sleep(0.05)                                        -- 没数据时让出，不要空转
-    end
-  end
-  h:close(); req.close()
-  if fs.exists(path) then fs.remove(path) end
-  return fs.rename(tmp, path)
-end
-```
-
-要点：`finishConnect()` 轮询 + 每次 `os.sleep`、`read(2048)` 分块、**总大小上限**、先写 `.part` 再原子 rename、所有错误路径 `close`。
+- `internet.request(url, ...)` 返回请求对象；`finishConnect()` 要轮询等待，不能忙等。
+- `response()` 返回 HTTP 状态码；非 200 必须 `close()` 后放弃。
+- `req:read(2048)` 单次读取；没数据时返回空，要 `os.sleep` 让出，不能空转。
+- 必须有总大小上限，防止写满内存/硬盘。
+- 写盘先写 `.part` 临时文件，成功后 rename；失败路径必须关闭请求与文件句柄。
 
 ## 7. 失败原因对照（internet 组件）
 

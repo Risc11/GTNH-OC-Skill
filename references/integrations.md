@@ -15,51 +15,19 @@ OC 本体之外，很多模组会给 OC 注册**额外组件**（AE2、GregTech�
 - 上游文档采用 **CC BY-NC-SA 4.0**（署名—非商业—相同方式共享）：本技能只按需克隆、不打包/不分发；转载或再分发其内容需遵守上游许可。
 - 查不到或与游戏内不一致时，以游戏内 `component.methods()` / `component.doc()` 为准。
 
-## 0. 三条铁律
+## 0. 三条前提（运行时事实）
 
 1. **先探测再调用**：`component.isAvailable(type)` 只说明"有该类型首选组件"，addon 场景更稳的是遍历 `component.list(type, true)`，拿到具体地址。
 2. **不要用"首选代理"猜同名组件**：`me_controller` 同时出现在 appeng / ec / thaumicenergistics，`lamp` 在 redlogic / thermalexpansion，`energy_*` 在 cofh / ic2。必须 `component.proxy(address)` 精确绑定。
 3. **文档有"审计结论"，不是承诺**：例如 `storagedrawers` 页明确标注"当前源码没有专用 `drawer` 驱动，请运行时确认"；`appendix/coverage-notes.md`、`undocumented.md` 记录未覆盖/未文档化接口。签名以游戏内 `component.methods()` / `component.doc()` 为准。
 
-## 1. 运行时发现与安全调用
+## 1. 运行时发现与安全调用（事实）
 
-```lua
-local component = require("component")
-
--- 列出某类型的全部实例（address -> type）
-local function all(type)
-  local list, result = component.list(type, true), {}
-  for address in pairs(list) do result[#result + 1] = address end
-  return result
-end
-
--- 精确绑定 + 方法探测
-local function bind(address)
-  local proxy = component.proxy(address)
-  if not proxy then return nil end
-  local methods = component.methods(address) or {}
-  return proxy, methods
-end
-
--- 调用前确认方法存在；addon 方法可能抛错
-local function call(proxy, method, ...)
-  if type(proxy) ~= "table" or type(proxy[method]) ~= "table" then
-    return nil, "missing method: " .. tostring(method)
-  end
-  return pcall(proxy[method], ...)   -- pcall 返回 (ok, ...)
-end
-```
-
-进游戏先跑一次"发现脚本"，比查文档更可靠：
-
-```lua
-for address, kind in pairs(component.list()) do
-  if kind:match("me_") or kind:match("gt_") or kind:match("energy") then
-    print(address:sub(1, 8), kind)
-    for name in pairs(component.methods(address) or {}) do print("  ", name, component.doc(address, name)) end
-  end
-end
-```
+- `component.list(type, true)` 精确匹配类型，返回 `address -> type` 表；遍历它拿到全部实例。
+- `component.proxy(address)` 精确绑定某个实例；`component.methods(address)` 返回方法表，`component.doc(address, method)` 返回文档字符串。
+- addon 方法可能不存在或抛错：调用前判断方法存在并用 `pcall` 包住；`pcall` 返回 `(ok, ...)`。
+- 文档是"审计结论"，不是承诺：游戏内 `component.methods()` / `component.doc()` 永远比文档可信。
+- 进游戏先看有什么组件：`components`、`components -l <前缀>`（见 `references/commands.md`）。
 
 ## 2. 组件总表（按用途分组）
 
