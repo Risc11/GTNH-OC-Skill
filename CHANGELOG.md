@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.1 — 2026-11-30
+
+局域网下载链路与 OC 事实修正。
+
+- 新增 `references/transfer-lan.md`：局域网多文件可重复同步链路（清单格式、bootstrap + syncer 两段式、wget 当函数拿真实 reason、URL 按段转义、`.part` 替换、自检与交付清单）。
+- 新增 `templates/manifest-sync.lua`（`dlink` 参考实现）与 `templates/netcheck.lua`（连通性自检）；头部示例改为通用 `<PC_IP>`，去掉实例专用脚本名。
+- `SKILL.md`：frontmatter 增加"局域网下载链路"；适用判据合并为"文件导入 / 局域网下载链路"；参考资料加 `transfer-lan.md`；"工作方式"增加链路/部署类需求的三问分诊；验证补 `-LuaBin` / `$env:LUA_BIN`。
+- `references/api.md`：补 `fs.size` 对不存在路径返回 0（不是 nil）、`fs.rename` 只返回布尔且会覆盖目标（不要先 remove）；`shell.execute` 只返回布尔退出码、程序 `return nil, reason` 会被映射成 exit 0，改用 `loadfile(shell.resolve(...))` 取真实 reason。
+- `references/transfer.md`：版本号改为不写死（实测 1.12.68-GTNH）；`requestTimeout` 只对 POST 设读超时，wget 走 GET 不受约束；新增"改配置安全清单"；`internet access is unavailable` 补充"一条非法规则即全部禁用"；交付清单补 `/home/bin`、清单/校验/失败策略、必须完全重启游戏。
+- `references/openos-files.md`：断电安全改为"直接 rename 覆盖，不要先 remove 目标"，与 `api.md` 一致。
+- `README.md`：同步新增文档与模板。
+
 ## 1.1.0 — 2026-11-29
 
 定位调整：技能只提供**事实、硬约束与可选项**，不再规定实现方向；删除"教怎么写代码"的处方与风格。

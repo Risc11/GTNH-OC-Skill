@@ -28,7 +28,7 @@
 ```
 
 - 就是实例目录下的 `config/`，**不是** `saves/<存档名>/`。
-- 该文件是 HOCON 语法（`# OpenComputers configuration...`），GTNH 自带版本为 `version="1.11.12-GTNH"`。
+- 该文件是 HOCON 语法（`# OpenComputers configuration...`）。不同包版本字段相同，**不要写死版本号**；以实例 `mods/OpenComputers-*.jar` 和配置里的 `version=...` 为准（本机实测 1.12.68-GTNH）。
 - **改之前先退出游戏**：文件头部写明"每次启动游戏都会重写这个文件"，注释会丢失（值会保留）。
 
 ### 默认的 internet 段（GTNH 原样）
@@ -81,9 +81,19 @@ internet {
 
 ### 顺带建议
 
-- `requestTimeout=0` 表示**永不超时**——服务器不回包时 `wget` 会一直挂着。建议改成 `requestTimeout=10`。
+- `requestTimeout=0` 不是"永不超时"的万能开关：OC 只对 **POST 类请求**设置读超时（`InternetCard.scala` 里 `setReadTimeout` 在 `post.isDefined` 分支）。`wget` 走 GET，**不受这个键约束**，给 wget 兜底只能靠 TCP/系统层，别在交付里承诺它。
 - `enableHttp` / `enableTcp` 默认都是 `true`，一般不用动；若被改成 `false` 会报 `http requests are unavailable`。
 - 改完**重启游戏**生效，然后用第 7 节的错误文案确认。
+
+### 改配置安全清单（改 OpenComputers.cfg 必做）
+
+1. 先备份原文件，并确认游戏是否在运行（配置只在启动时读一次）。
+2. **严格校验 IP/CIDR**：IPv4 四段必须 0–255。`filteringRules` 里只要有 **一条** 非法规则，`internetAccessAllowed()` 就返回 false，所有请求都报 `internet access is unavailable`。
+3. allow 规则必须插在第一条 `deny` **之前**（规则按顺序首条命中生效）。
+4. 检查 `enableHttp=true`、`enableTcp=true`。
+5. 改完必须**完全退出并重启游戏**；只重启 OC 电脑或只退世界都无效。
+6. PC 的 IP 变了要**替换旧 allow**，不要只追加；建议脚本化（备份、幂等、`-DryRun`）。
+7. 单机（游戏和服务器同一台 PC）走回环，Windows 防火墙一般不需要放行端口。
 
 ## 3. 前提：internet 卡
 
@@ -174,7 +184,7 @@ sha256sum /home/foo.lua
 
 | 错误文案 | 含义 | 处理 |
 |---|---|---|
-| `internet access is unavailable` | 包内完全禁用了互联网 | 只能换通道（软盘/OC 中转） |
+| `internet access is unavailable` | 联网被禁用，或 `filteringRules` 中存在非法规则（一条非法即全部禁用） | 检查 `enableHttp`/`enableTcp` 与规则拼写/IP 范围；改完完全重启游戏 |
 | `http requests are unavailable` | HTTP 被禁用 | 换通道，或改用 `internet.connect`（若 TCP 开着） |
 | `tcp connections are unavailable` | TCP 被禁用 | 换通道 |
 | `http request headers are unavailable` | 不许自定义头 | 去掉 headers 参数 |
@@ -194,4 +204,7 @@ sha256sum /home/foo.lua
 - 首次使用要先改 OC 配置（第 2 节），以及改哪个文件、改完要重启；
 - 用的是 `wget`（最简）还是自写下载器，为什么；
 - 下载期间对性能的影响（是否静音、是否一次性）；
-- 附上自检片段，让玩家能自己确认卡/配置/磁盘，而不是反复来回问。
+- 用户程序装到 `/home/bin`（在 PATH 里），不要放 `/home` 根下靠当前目录碰运气；
+- 多文件同步要说明清单格式、大小校验、失败时是否保留旧文件；
+- 明确改了游戏配置就必须完全重启游戏；
+- 附一个游戏内自检脚本（或片段），让玩家自己确认卡/配置/URL，而不是反复来回问。

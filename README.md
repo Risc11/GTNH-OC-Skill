@@ -31,12 +31,13 @@ references/           按需查阅的事实与边界
   hardware.md         各档位参数、探测与降级事实
   api.md              API 签名与行为、版本差异
   transfer.md         PC → OC 传文件（wget、配置放行、错误文案）
+  transfer-lan.md     局域网多文件链路（清单、两段式安装、URL 转义、`.part` 替换、自检）
   patterns.md         自动化/通信的事实、边界、常见场景、反模式
   openos-files.md     文件系统 API、路径、自启、断电安全
   ui.md               GPU/term 事实、事件签名、成本与降级
   components.md       组件方法清单与开销
   integrations.md     AE2/GT/IC2 等第三方组件
-templates/            可选示例（一种可行写法，不是规定结构）
+templates/            可选示例（菜单、自动化、modem、局域网同步/自检）
 scripts/              语法检查、API 文档同步与检索
 ```
 
@@ -92,12 +93,13 @@ references/           Facts and boundaries, read on demand
   hardware.md         Hardware tiers, probing, degradation facts
   api.md              API signatures and behavior, version differences
   transfer.md         PC → OC file transfer (wget, config allow-list, error messages)
+  transfer-lan.md     LAN multi-file sync (manifest, two-stage install, URL escaping, .part replace, self-check)
   patterns.md         Automation/communication facts, boundaries, scenarios, anti-patterns
   openos-files.md     Filesystem API, paths, autostart, power-loss safety
   ui.md               GPU/term facts, event signatures, cost and degradation
   components.md       Component methods and costs
   integrations.md     3rd-party mods (AE2/GT/IC2/…)
-templates/            Optional examples (one possible way, not a required structure)
+templates/            Optional examples (menu, automation, modem, LAN sync/self-check)
 scripts/              Syntax check, API doc sync and search
 ```
 

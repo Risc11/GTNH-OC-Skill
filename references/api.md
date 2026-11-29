@@ -137,6 +137,9 @@ local fs = require("filesystem")
 | `fs.link(target, linkpath)` / `isLink(path)` | 符号链接 |
 | `fs.isAutorunEnabled()` / `setAutorunEnabled(v)` | 自动运行开关 |
 
+> `fs.size` 对不存在的路径返回 **0 不是 nil**；判断存在性用 `fs.exists`。
+> `fs.rename(from, to)` **只返回布尔**（没有 reason），且 OC 实现会直接覆盖已存在的目标；因此**不要先 `fs.remove(dest)` 再 rename**——目标若恰好是目录会被递归删除，且 rename 失败时旧文件已经没了。
+
 文件句柄：
 
 ```lua
@@ -227,12 +230,19 @@ kb.keys   -- 按键名→码：back（退格）、delete、enter、numpadenter�
 
 | API | 说明 |
 |---|---|
-| `shell.execute(cmd, ...)` | 执行命令，返回 `true, ...` 或 `false, reason` |
+| `shell.execute(cmd, ...)` | 执行命令；**只返回布尔退出码**。程序按 `return nil, reason` 表示失败时会被映射成 **exit code 0（成功）** |
 | `shell.resolve(path[, ext])` | 按 PATH 解析命令 |
 | `shell.parse(...)` | 解析参数为 params/options |
 | `shell.getPath/setPath` | PATH 管理（冒号分隔） |
 | `shell.getWorkingDirectory/setWorkingDirectory` | 当前目录 |
 | `shell.getAlias/setAlias/aliases` | 别名 |
+
+> **不要用 `shell.execute` 判断下载/命令成败**。要拿真实 reason，把程序当函数加载：
+>
+> ```lua
+> local chunk = loadfile(assert(shell.resolve("wget", "lua")))
+> local ok, reason = chunk("-f", "-Q", url, dest)   -- true 或 nil, reason
+> ```
 
 ## thread 与 process
 

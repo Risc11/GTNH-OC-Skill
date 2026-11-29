@@ -1,7 +1,7 @@
 ---
 name: opencomputers-lua
-description: "OpenComputers / OpenOS / GTNH 的 Lua 开发：屏幕 UI、系统工具、常驻服务、最简通信、文件导入、机器人/红石/AE 自动化，按机器性能做低负载实现。"
-whenToUse: "为 OpenComputers / OpenOS / GTNH-OC 写或排查 Lua 程序：屏幕界面、自动化、通信、文件导入，或卡顿/超时/红屏/内存不足/能耗过高。"
+description: "OpenComputers / OpenOS / GTNH 的 Lua 开发：屏幕 UI、系统工具、常驻服务、最简通信、文件导入与局域网下载链路、机器人/红石/AE 自动化，按机器性能做低负载实现。"
+whenToUse: "为 OpenComputers / OpenOS / GTNH-OC 写或排查 Lua 程序：屏幕界面、自动化、通信、文件导入/局域网下载、OC 联网配置，或卡顿/超时/红屏/内存不足/能耗过高。"
 ---
 
 # OpenComputers Lua 开发
@@ -36,7 +36,7 @@ OC 是**资源受限**环境：每 tick 调用预算、KB 级内存、MB 级磁�
 | 屏幕 UI / 仪表盘 | `references/ui.md`、`references/performance.md` |
 | 简单自动化 | `references/patterns.md`、`templates/automation.lua` |
 | 常驻服务 / 通信 | `references/patterns.md`、`templates/modem-service.lua`、`modem-client.lua` |
-| 文件导入 | `references/transfer.md`（优先 `wget`） |
+| 文件导入 / 局域网下载链路 | `references/transfer.md`（先 `wget`）；多文件、可重复同步看 `references/transfer-lan.md` |
 | 系统工具 / 命令行 | `references/commands.md`（能用自带命令就不写 Lua） |
 | API 签名 / 行为 | `references/api.md`、`references/components.md` |
 | 第三方模组组件 | `references/integrations.md` |
@@ -61,7 +61,9 @@ OC 是**资源受限**环境：每 tick 调用预算、KB 级内存、MB 级磁�
 - 先查自带命令能否直接完成（`references/commands.md`）。
 - 需要界面时再算屏幕预算；常态 1～2 帧/秒、只重绘变化行。
 - 交付写清：档位要求、安装/启动方式、每帧屏幕操作量、已知限制。
-- 验证只有语法检查：`scripts/check_lua.ps1 -Path <目录>`（一键 `scripts/run_checks.ps1`）。**不做 mock/烟测**，运行行为在游戏内实测：`not enough energy`、`too many open files`、`not enough memory`、5 秒超时、界面卡顿。
+- 验证只有语法检查：`scripts/check_lua.ps1 -Path <目录>`（一键 `scripts/run_checks.ps1`）；找不到 luac 时用 `-LuaBin <Lua5.3目录>` 或 `$env:LUA_BIN`。**不做 mock/烟测**，运行行为在游戏内实测：`not enough energy`、`too many open files`、`not enough memory`、5 秒超时、界面卡顿。
+- **"链路 / 部署 / 长期同步"类需求先分诊**：确认 3 件事——同步哪些文件、是否要改游戏配置、能否完全重启游戏；验收标准写成"游戏内自检通过"。不要默认扩成完整服务器 + 同步器 + 配置脚本。
+- 只有单文件/一次性传输才适用"默认不问直接给"；涉及改配置或搭链路时先确认上述 3 件事。
 
 ## 硬约束（违反即失败；这是后果，不是风格）
 
@@ -83,6 +85,7 @@ OC 是**资源受限**环境：每 tick 调用预算、KB 级内存、MB 级磁�
 | `references/hardware.md` | 档位参数、探测方法、降级事实 |
 | `references/api.md` | API 签名与行为、版本差异 |
 | `references/transfer.md` | PC→OC 传文件：`wget`、配置放行、错误文案 |
+| `references/transfer-lan.md` | 局域网多文件链路：清单格式、两段式安装、wget 当函数、URL 转义、`.part` 替换 |
 | `references/patterns.md` | 自动化与通信的事实、边界、常见场景、反模式 |
 | `references/openos-files.md` | 文件系统 API、路径、自启、断电安全 |
 | `references/ui.md` | GPU/term 事实、事件签名、成本与降级 |
