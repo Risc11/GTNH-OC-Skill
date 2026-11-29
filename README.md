@@ -46,7 +46,14 @@ scripts/              语法检查、项目脚手架、API 文档同步与检索
 
 > 克隆 [Risc11/GTNH-OC-Skill](https://github.com/Risc11/GTNH-OC-Skill) 并安装为 skill。
 
-或下载 Releases 里的 `OCskill-v1.0.0.zip`，解压到 skill 目录。
+或从 [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases) 下载压缩包：
+
+| 包 | 内容 | 用途 |
+|---|---|---|
+| `opencomputers-lua.zip` | **纯 skill 包**：`SKILL.md` + `references/` + `templates/` + `scripts/` | 解压到 skill 目录即可用（推荐） |
+| `OCskill-v1.0.0.zip` | 完整发布包：上述内容 + `README.md` / `CHANGELOG.md` / `LICENSE` / 第三方声明 | 想一起看文档、许可证时用 |
+
+解压后目录名为 `opencomputers-lua/`，直接放进 skill 目录即可。
 
 ### 用法示例
 
@@ -109,7 +116,14 @@ Prompt:
 
 > Clone [Risc11/GTNH-OC-Skill](https://github.com/Risc11/GTNH-OC-Skill) and install it as a skill.
 
-Or download `OCskill-v1.0.0.zip` from Releases and extract it into your skills directory.
+Or download a package from [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases):
+
+| Package | Contents | Use |
+|---|---|---|
+| `opencomputers-lua.zip` | **Skill-only**: `SKILL.md` + `references/` + `templates/` + `scripts/` | Extract into your skills dir (recommended) |
+| `OCskill-v1.0.0.zip` | Full release: the above plus `README.md` / `CHANGELOG.md` / `LICENSE` / third-party notices | When you also want the docs and license |
+
+Both extract to a top-level `opencomputers-lua/` folder — drop it into your skills directory.
 
 ### Example prompts
 
