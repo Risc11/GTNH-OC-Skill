@@ -6,7 +6,8 @@
 
 - 用：调试期要反复改文件、跑命令、取输出，不想每次进游戏手动敲。
 - 不用：一次性传文件（`wget` / `dlink` 就够）；OC 内自洽的自动化（不需要外部下指令）。
-- 代价：OC 上常驻一个进程 + 每轮一次 HTTP 长轮询；命令执行 = 任意代码执行，只给局域网。
+- 代价：OC 上常驻一个进程 + 每轮一次 HTTP 长轮询；命令执行等同于任意代码执行，只应在局域网使用。
+- 运行方式：agent 占用当前 shell，前台常驻；需要同时操作同一台电脑时，使用 `rc` 服务或第二台 OC。
 
 ## 协议（事实）
 
@@ -17,7 +18,7 @@
 - 限长：单条命令 ≤ 8192 字节，回传输出截断到 8 KB；`/tmp` 总容量只有 64 KB，读文件同样要设上限。
 - 程序放 `/home/bin`（PATH 里含 `/home/bin`），装成命令名即可直接调用。
 - `shell.execute` 只拿退出码：要输出得让 `sh` 重定向到 `/tmp` 文件再读（写法见 `references/api.md` 的"捕获命令输出"）。
-- 报错长度：`lua FILE` 只有一行 message，交互式 `lua` 是整段 traceback——远程回传必须限长，否则占满屏幕/内存。
+- 报错长度：`lua FILE` 只有一行 message，交互式 `lua` 是整段 traceback；远程回传必须限长，否则可能占满屏幕或内存。
 
 ## 命令种类（参考实现）
 
@@ -31,20 +32,20 @@
 | `dl` | 路径 | 交给同步器（`dlink`，见 `references/transfer-lan.md`） |
 | `get` | `URL [dest]` | 直接 `wget` 到 `.part` 再 rename |
 | `status` | 空 | 地址、uptime、base、token、网卡、`/home` 占用 |
-| `ping` / `stop` / `reboot` / `shutdown` | 空 | 本机控制；后两个就是 `computer.shutdown([true])` |
+| `ping` / `stop` / `reboot` / `shutdown` | 空 | 本机控制；后两个对应 `computer.shutdown([true])` |
 
 ## PC 侧桥的硬约束
 
 1. **单线程长轮询会互锁**：桥在 `GET /cmd?wait=15` 等待期间不能处理其它请求。要么桥本身多线程/异步，要么保证"结果 POST 发生在下一次 GET 之前"，否则结果会丢。
 2. **inflight 重投**：命令出队时记 inflight（id + 时间 + 原文）；收到 `/result` 才删。agent 崩溃/断线后按超时（如 5 分钟）原样重投，否则命令永久丢失。
 3. **限长**：单条命令 ≤ 8192 B，超出 agent 直接拒收并回 `err`；回传 ≤ 8 KB。
-4. **token**：局域网也建议带 token（query 或 header），桥只监听内网地址。
+4. **token**：局域网也建议携带 token（query 或 header）；桥应只绑定内网地址，若实现绑定 `0.0.0.0`，需用防火墙与 token 限制来源。
 
 ## 安全
 
 - 能执行命令等于任意代码执行：桥只给局域网、带 token、不暴露公网。
 - OC 端能访问的 URL 仍受 `config/OpenComputers.cfg` 的 `internet.filteringRules` 限制（见 `references/transfer.md`）。
-- 回传内容只当数据，不执行；`write` / `dl` 会落盘，别把写入路径配到 `/lib`、`/boot` 这类系统目录。
+- 回传内容只当数据，不执行；`write` / `dl` 会落盘，不要将写入路径配到 `/lib`、`/boot` 这类系统目录。
 
 ## 自检与验收
 

@@ -4,22 +4,22 @@
 
 ## 0. 默认不问，直接给完整方案
 
-**不要**先问"装 internet 卡了吗 / 文件多大 / 磁盘剩多少"再等回答——玩家可能长时间不在。默认按"已装 internet 卡、文件不大、磁盘够用"给完整方案，同时附一段**自检片段**让玩家自己确认，缺什么按第 8 节降级。
+**不要**先问"装因特网卡了吗 / 文件多大 / 磁盘剩多少"再等回答——玩家可能长时间不在。默认按"已装因特网卡、文件不大、磁盘够用"给完整方案，同时附一段**自检片段**让玩家自己确认，缺什么按第 8 节降级。
 
 ## 1. 方案优先级（先试最简）
 
 | 顺序 | 方案 | 何时用 |
 |---|---|---|
-| 1 | **OpenOS 自带 `wget`** | 默认方案。机器有 internet 卡就直接用 |
+| 1 | **OpenOS 自带 `wget`** | 默认方案。机器有因特网卡就直接用 |
 | 2 | `pastebin put` / `pastebin get` | 只想随手传一个小文件、内容不敏感时（要求外网可达） |
 | 3 | 手写 Lua 下载器（`require("internet")`） | 只有 `wget` 不存在 / 需要特殊头 / 需要断点续传时才考虑 |
-| 4 | 换传输通道（软盘、另一台 OC 中转） | internet 卡不可用或包内禁用了 HTTP |
+| 4 | 换传输通道（软盘、另一台 OC 中转） | 因特网卡不可用或包内禁用了 HTTP |
 
-**不要一上来写 Lua 下载器**：`wget` 已经做了流式写盘、失败清理、静音模式，自己写只会更慢更容易踩坑。全部自带命令见 `references/commands.md`。
+**不要一上来写 Lua 下载器**：`wget` 已经做了流式写盘、失败清理、静音模式，自己写只会更慢更容易出错。全部自带命令见 `references/commands.md`。
 
 ## 2. 首次使用：必须先改 OC 配置（关键，已核实）
 
-**结论：GTNH 默认禁止 internet 卡访问一切局域网/私有地址**，所以不改配置，`wget` 直连你的 PC 一定报 `address is not allowed`。
+**结论：GTNH 默认禁止因特网卡访问一切局域网/私有地址**，所以不改配置，`wget` 直连 PC 端一定报 `address is not allowed`。
 
 ### 配置文件位置
 
@@ -42,7 +42,7 @@ internet {
   filteringRules=[
     "deny ip:127.0.0.0/8",
     "deny ip:10.0.0.0/8",
-    "deny ip:192.168.0.0/16",   # ← 你的 PC 就在这段里，被拒
+    "deny ip:192.168.0.0/16",   # ← PC 端就在这段里，被拒
     "deny ip:172.16.0.0/12",
     removeme,
     "deny private",
@@ -60,11 +60,11 @@ internet {
 
 > 每个 HTTP 请求/TCP 连接的目标地址**按顺序逐条匹配，第一条命中的规则生效；一条都没命中则拒绝**。
 
-所以要让 OC 访问你的 PC，**在 deny 之前插一条 allow** 即可，不要删掉整段 deny（保留默认安全层）：
+所以要让 OC 访问 PC 端，**在 deny 之前插一条 allow** 即可，不要删掉整段 deny（保留默认安全层）：
 
 ```hocon
   filteringRules=[
-    "allow ip:<你的PC局域网IP>",   # ← 加这一行，把占位换成 ipconfig 查到的实际地址；整段放行可写 "allow ip:192.168.0.0/16"
+    "allow ip:<PC 局域网 IP>",   # ← 加这一行，把占位换成 ipconfig 查到的实际地址；整段放行可写 "allow ip:192.168.0.0/16"
     "deny ip:127.0.0.0/8",
     "deny ip:10.0.0.0/8",
     "deny ip:192.168.0.0/16",
@@ -76,14 +76,14 @@ internet {
   ]
 ```
 
-> `<你的PC局域网IP>` 必须替换成真实地址（例如 `192.168.x.x` 里的你那台机器），带尖括号的占位直接写进去是无效的。
+> `<PC 局域网 IP>` 必须替换成真实地址（例如 `192.168.x.x` 中的地址），带尖括号的占位直接写进去是无效的。
 > 只放行单个 IP 最安全；`allow ip:192.168.0.0/16` 会放开整个局域网。
 
 ### 顺带建议
 
-- `requestTimeout=0` 不是"永不超时"的万能开关：OC 只对 **POST 类请求**设置读超时（`InternetCard.scala` 里 `setReadTimeout` 在 `post.isDefined` 分支）。`wget` 走 GET，**不受这个键约束**，给 wget 兜底只能靠 TCP/系统层，别在交付里承诺它。
+- `requestTimeout=0` 不是"永不超时"的万能开关：OC 只对 **POST 类请求**设置读超时（`InternetCard.scala` 里 `setReadTimeout` 在 `post.isDefined` 分支）。`wget` 走 GET，**不受这个键约束**，给 wget 兜底只能靠 TCP/系统层，不要在交付中承诺它。
 - `enableHttp` / `enableTcp` 默认都是 `true`，一般不用动；若被改成 `false` 会报 `http requests are unavailable`。
-- 改完**重启游戏**生效，然后用第 7 节的错误文案确认。
+- 改完**完全退出并重启游戏**生效，然后用第 7 节的错误文案确认。
 
 ### 改配置安全清单（改 OpenComputers.cfg 必做）
 
@@ -95,7 +95,7 @@ internet {
 6. PC 的 IP 变了要**替换旧 allow**，不要只追加；建议脚本化（备份、幂等、`-DryRun`）。
 7. 单机（游戏和服务器同一台 PC）走回环，Windows 防火墙一般不需要放行端口。
 
-## 3. 前提：internet 卡
+## 3. 前提：因特网卡
 
 - OC 电脑必须装 **Internet Card（因特网卡）**，它占用**二级（T2）卡槽**；T3 电脑的卡槽够用。
 - 组件名是 `internet`（不是 `internet_card`）。
@@ -127,7 +127,7 @@ cd C:\path\to\files
 python -m http.server 8000          # 或 npx http-server -p 8000
 ```
 
-- 用 `ipconfig` 查**局域网 IP**（形如 `192.168.x.x`），下文的 `<PC_IP>` 都要换成它。OC 里的 `localhost` 指的是它自己，不是你的 PC。
+- 用 `ipconfig` 查**局域网 IP**（形如 `192.168.x.x`），下文的 `<PC_IP>` 都要换成它。OC 里的 `localhost` 指的是它自己，不是PC 端。
 - Windows 防火墙弹窗要允许，或手动放行该端口。
 
 ### 步骤 2：在 OC 上直接下载

@@ -2,20 +2,23 @@
 
 ## 1.1.2 — 2026-11-30
 
-computer / shell / internet 行为核实，以及远端控制可选模式。
+computer / shell / internet 行为核实，远端控制可选模式，以及语言与自检规范。
 
-- `references/api.md`：`computer` 段补"必须 `require("computer")`"——`lib/core/boot.lua` 启动时会 `_G.computer = nil`，直接写 `computer.address()` 红屏；`shutdown([reboot])` 写明 `reboot` / `shutdown` 命令就是这么实现的。`shell` 段新增返回值 → exit code 映射表（`false→1`、`nil`/`true→0`、数字原样）：`wget` 失败是 `return nil, reason` 所以仍返回 `true`，`ls` 失败 `return 1` 才是 `false`；新增"捕获命令输出"（重定向到 `/tmp` 再读、8 KB 上限）。`internet` 注意句改写为 `request` 数据非 nil 即 POST、分块迭代器与 `:close()`，并写明 `internet.requestTimeout` 只对 POST 生效。
-- `references/commands.md`：`lua` 补三点——没有 `-e`（`-e` 会当文件名）、`lua FILE` 的读文件→`load`→`pcall`→`os.exit(false)` 流程与"不适合长期驻留"、交互式 `lua` 报错带整段 traceback 需限长；§9 踩坑提醒同步。
-- 新增 `references/remote-control.md`（**可选模式**）：长轮询协议、命令种类、PC 侧单线程桥与 inflight 重投、限长、安全、自检与交付清单。
+- `references/api.md`：`computer` 段补"必须 `require("computer")`"：`lib/core/boot.lua` 启动时会 `_G.computer = nil`，直接写 `computer.address()` 报错；`shutdown([reboot])` 写明 `reboot` / `shutdown` 命令的实现方式。`shell` 段新增返回值到 exit code 的映射表（`false→1`、`nil`/`true→0`、数字原样）：`wget` 失败是 `return nil, reason`，因此仍返回 `true`；`ls` 失败 `return 1` 才是 `false`；新增"捕获命令输出"（重定向到 `/tmp` 再读、8 KB 上限）。`internet` 段改写为 `request` 数据非 nil 即 POST、分块迭代器与 `:close()`，并写明 `internet.requestTimeout` 只对 POST 生效。
+- `references/commands.md`：`lua` 补四点：没有 `-e`（`-e` 会当文件名）、`lua FILE` 的读文件→`load`→`pcall`→`os.exit(false)` 流程与"不适合长期驻留"、交互式 `lua` 报错带整段 traceback 需限长、`lua FILE` 的参数会先经 `shell.parse`（`-` 开头参数被当选项，需写成 `lua FILE -- --list` 或直接执行脚本）；§9 常见问题同步。
+- 新增 `references/remote-control.md`（**可选模式**）：长轮询协议、命令种类、PC 侧单线程桥与 inflight 重投、限长、安全、自检与交付清单；补充 agent 占用前台终端、桥绑定范围与 token 的边界说明。
 - 新增 `templates/ocagent.lua`：agent 参考实现（363 行）；头部示例改通用 `<PC_IP>`，`dlink` 说明指向 `manifest-sync.lua`。
+- `references/transfer-lan.md`：说明 `dlink` 是示例同步器而非 OpenOS 自带命令；引导脚本建议 `/tmp/ocinstall.lua`，并补 `dlink: file not found` 的排查步骤。
+- 新增 `tests/manual/oc_facts.lua`：游戏内事实自检（computer / shell / fs / PATH 等），不随发布包分发。
 - `SKILL.md`：适用判据加"computer API / 关机重启"与"PC 侧远程下指令"；参考资料加 `remote-control.md`。
-- `README.md`：内容表同步新增文档与模板说明。
+- 语言规范：统一术语（因特网卡、配置项、实测、参考实现、可选），事实用陈述句，去掉口语化表述；README 增加"写作规范"。
+- `README.md`：版本更新为 1.1.2，内容表同步新增文档、模板与 `tests/manual/`。
 
 ## 1.1.1 — 2026-11-30
 
 局域网下载链路与 OC 事实修正。
 
-- 新增 `references/transfer-lan.md`：局域网多文件可重复同步链路（清单格式、bootstrap + syncer 两段式、wget 当函数拿真实 reason、URL 按段转义、`.part` 替换、自检与交付清单）。
+- 新增 `references/transfer-lan.md`：局域网多文件可重复同步链路（清单格式、引导脚本 + 同步器 两段式、wget 当函数拿真实 reason、URL 按段转义、`.part` 替换、自检与交付清单）。
 - 新增 `templates/manifest-sync.lua`（`dlink` 参考实现）与 `templates/netcheck.lua`（连通性自检）；头部示例改为通用 `<PC_IP>`，去掉实例专用脚本名。
 - `SKILL.md`：frontmatter 增加"局域网下载链路"；适用判据合并为"文件导入 / 局域网下载链路"；参考资料加 `transfer-lan.md`；"工作方式"增加链路/部署类需求的三问分诊；验证补 `-LuaBin` / `$env:LUA_BIN`。
 - `references/api.md`：补 `fs.size` 对不存在路径返回 0（不是 nil）、`fs.rename` 只返回布尔且会覆盖目标（不要先 remove）；`shell.execute` 只返回布尔退出码、程序 `return nil, reason` 会被映射成 exit 0，改用 `loadfile(shell.resolve(...))` 取真实 reason。
@@ -31,7 +34,7 @@ computer / shell / internet 行为核实，以及远端控制可选模式。
 - `references/patterns.md`：删除主程序/服务/命令行骨架、请求应答协议设计、配置、状态持久化、错误处理、日志轮转、测试与发布清单、代码风格；保留自动化/通信的事实、边界、常见场景与反模式。
 - `references/ui.md`：删除布局方案、脏区重绘代码、刷新策略表、命中测试代码、自测清单；保留 term/gpu 选择依据、绘制/事件/成本事实、双缓冲成本规则与降级事实。
 - `references/performance.md`：删除"优化手法"代码段与"测量方法"流程；保留四个预算、GPU 成本表、内存/磁盘/事件上限、量化对比与反模式，新增"超支信号"。
-- `references/openos-files.md`、`hardware.md`、`components.md`、`transfer.md`、`integrations.md`：删除实现代码段与目录/文件结构建议，保留路径、API、限量、坑与错误文案。
+- `references/openos-files.md`、`hardware.md`、`components.md`、`transfer.md`、`integrations.md`：删除实现代码段与目录/文件结构建议，保留路径、API、限量、问题与错误文案。
 - `templates/`：四个模板标注"一种可行写法，不是规定结构"。
 - `README.md`：新增"设计原则"，同步内容表。
 - 保留标准：删掉它会让模型更容易写错（事实）→ 保留；只是规定"怎么写"（处方/风格）→ 删除。分发内容仍不含 `api-docs/` 缓存。
@@ -41,7 +44,7 @@ computer / shell / internet 行为核实，以及远端控制可选模式。
 瘦身与去重 / Slimming and de-duplication。
 
 - 删除多文件工程骨架（`templates/app/`）与 `scripts/new_app.ps1`：OC 程序以单文件为主，多文件+安装器属过度设计。
-- 同步清理文档：README 去掉 `app/` 与"项目脚手架"条目；`references/openos-files.md` 的安装章节改为"单文件优先 + 启动器坑"，多文件章节改为"何时才值得拆文件"的判据（不再给目录模板）。
+- 同步清理文档：README 去掉 `app/` 与"项目脚手架"条目；`references/openos-files.md` 的安装章节改为"单文件优先 + 启动器问题"，多文件章节改为"何时需要拆文件"的判据（不再给目录模板）。
 - `references/automation.md` 并入 `references/patterns.md` §11（自动化轮询闭环），减少重复。
 - `references/hardware.md` 去掉与 `performance.md` 重复的内存/硬盘/预算表，改为交叉引用。
 - `references/patterns.md` 开头明确：骨架是**一种可行写法**，不是标准结构；结构按任务自行组织，只需满足红线。

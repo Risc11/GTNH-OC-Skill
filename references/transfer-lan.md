@@ -24,10 +24,17 @@ PC（静态 HTTP，只读） → OC `wget` → `/home/bin/`（PATH）→ 以后�
 
 ## OC 端两段式
 
-1. **bootstrap**（一次性，放 `/tmp`）：下载同步器到 `/home/bin/dlink.lua`，校验后运行。
-2. **syncer**（常驻磁盘）：读清单 → 逐文件下载到 `<dest>.part` → 校验字节数 → rename 替换。
+1. **引导脚本**（一次性，放 `/tmp`）：下载同步器到 `/home/bin/dlink.lua`，校验后运行。
+2. **同步器**（常驻磁盘）：读清单 → 逐文件下载到 `<dest>.part` → 校验字节数 → rename 替换。
 
 装到 `/home/bin`，不要放 `/home` 根：PATH 是 `/bin:/usr/bin:/home/bin:.`。
+
+> `dlink` 不是 OpenOS 自带命令，是本文的同步器示例：安装到 `/home/bin/dlink.lua`，
+> `/home/bin` 在 PATH 中，因此可以直接执行 `dlink`（`.lua` 后缀可省略）。
+> 引导脚本建议使用 `/tmp/ocinstall.lua`，不要命名成 `/tmp/dlink.lua`，以免与
+> `/home/bin/dlink.lua` 混淆。
+> 若出现 `dlink: file not found`：确认引导脚本已成功执行、`ls /home/bin` 中存在
+> `dlink.lua`，再运行 `dlink --list` 检查 PC 服务连接。
 
 ## 三个必须写对的细节
 
@@ -74,7 +81,7 @@ PC（静态 HTTP，只读） → OC `wget` → `/home/bin/`（PATH）→ 以后�
 ## 交付清单
 
 - [ ] 配置改动：allow 在 deny 前、备份、严格校验 IP、完全重启游戏
-- [ ] 首次安装：bootstrap + URL 两条命令
+- [ ] 首次安装：引导脚本 + URL 两条命令
 - [ ] 后续同步：`dlink` / `dlink --force` / `netcheck`
 - [ ] 说明文件放置目录、清单格式、大小校验与失败策略
 - [ ] 说明 IP 变化后要重跑配置脚本并重启游戏

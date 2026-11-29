@@ -172,7 +172,7 @@ local inConc  = monitor.getPowerInConduits()
 - 炮塔：`getOwner`、`isAttacksMobs/setAttacksMobs`、`getTrustedPlayers/addTrustedPlayer/removeTrustedPlayer`、`getCurrentEnergyStorage/getMaxEnergyStorage`。
 - 原版：`inventory`（容器）、`fluid_handler`（流体容器）、`furnace`、`beacon`、`command_block`、`comparator`、`mob_spawner` 等。
 
-## 4. 数据结构与常见坑
+## 4. 数据结构与常见问题
 
 - **物品表**：`name/label/damage/size/maxSize/maxDamage/hasTag/tag`；AE 额外 `isCraftable`。
 - **流体表**：`name/label/amount/hasTag/tag`；AE 额外 `size/isCraftable`。

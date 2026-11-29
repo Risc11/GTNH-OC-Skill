@@ -5,7 +5,7 @@
 OpenComputers / OpenOS / GTNH 的 Lua 开发技能（DSH skill）。
 A DSH skill for OpenComputers / OpenOS / GTNH Lua development.
 
-**当前版本 / Current version:** `1.1.0` — 发布包见 [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases)，解压后把 `opencomputers-lua/` 放进 skill 目录即可。
+**当前版本 / Current version:** `1.1.2` — 发布包见 [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases)，解压后把 `opencomputers-lua/` 放进 skill 目录即可。
 
 ---
 
@@ -17,9 +17,16 @@ A DSH skill for OpenComputers / OpenOS / GTNH Lua development.
 
 ### 设计原则
 
-- 只提供三类内容：**事实**（API、预算、命令、坑）、**硬约束**（违反会失败）、**可选项**（按需求升级）。
+- 只提供三类内容：**事实**（API、预算、命令、常见问题）、**硬约束**（违反会失败）、**可选项**（按需求升级）。
 - 不规定实现方向：没有必须照抄的骨架、代码风格或目录结构；简单需求不需要状态机、配置层、日志轮转。
 - 保留标准：删掉它会让模型更容易写错（事实）→ 保留；只是规定"怎么写"（处方/风格）→ 不收。
+
+### 写作规范
+
+- 术语统一：OpenComputers（OC）、OpenOS、GTNH、因特网卡（Internet Card）、配置项、实测、参考实现、可选。
+- 句式：事实用陈述句；建议用“建议 / 可 / 宜”；避免第二人称和口语（坑、翻车、红屏、别、其实）。
+- 格式：中英文之间加空格；命令、路径、API 用行内代码；每个 reference 只写事实与边界，不规定实现风格。
+- 版本：README、CHANGELOG、release tag 三处保持一致。
 
 ### 内容
 
@@ -40,6 +47,7 @@ references/           按需查阅的事实与边界
   integrations.md     AE2/GT/IC2 等第三方组件
 templates/            可选示例（菜单、自动化、modem、局域网同步/自检、远端 agent）
 scripts/              语法检查、API 文档同步与检索
+tests/manual/         维护者自检（游戏内事实校验，不随发布包分发）
 ```
 
 ### 安装
@@ -56,7 +64,7 @@ scripts/              语法检查、API 文档同步与检索
 - “写一个简单自动化：检测红石输入，满足条件就驱动红石输出。”
 - “把 PC 上的脚本导进 OC 电脑，越简单越好。”
 - “两台 OC 电脑做最简 modem 通信，写服务端和客户端。”
-- “这个 OC 程序卡顿/红屏，帮我排查。”
+- “这个 OC 程序卡顿/报错，帮我排查。”
 
 ### 检查
 
@@ -65,6 +73,15 @@ powershell -File scripts/run_checks.ps1 -LuaBin <Lua5.3目录>
 ```
 
 只做脚本 ASCII 与 Lua 语法检查；运行行为以游戏内实测为准。
+
+维护者自检（需游戏内 OC）：
+
+```lua
+-- 把 tests/manual/oc_facts.lua 通过 wget 或 DLink 放进游戏内路径
+oc_facts
+```
+
+期望输出 `RESULT: N passed, 0 failed`。该脚本用于校验 `references/` 中的关键事实，不随发布包分发。
 
 ### 许可
 
@@ -80,9 +97,16 @@ A **DSH skill for OpenComputers (OC / OpenOS / GTNH) Lua development**.
 
 ### Design principles
 
-- Only three kinds of content: **facts** (APIs, budgets, commands, pitfalls), **hard constraints** (violate them and the program fails), and **optional choices** (upgrade per need).
+- Only three kinds of content: **facts** (APIs, budgets, commands, common issues), **hard constraints** (violate them and the program fails), and **optional choices** (upgrade per need).
 - No prescribed direction: no mandatory skeleton, code style, or directory layout; simple needs do not call for a state machine, config layer, or log rotation.
 - Keep rule: if removing it makes the model more likely to write wrong code (a fact) → keep; if it only dictates *how* to write (a prescription/style) → drop.
+
+### Writing conventions
+
+- Terms: OpenComputers (OC), OpenOS, GTNH, Internet Card, config option, measured, reference implementation, optional.
+- Sentences: state facts in the declarative form; use "should / can" for recommendations; avoid second person and colloquialisms.
+- Format: space between CJK and Latin text; code for commands, paths, and APIs; each reference contains facts and boundaries only.
+- Version: keep README, CHANGELOG, and the release tag in sync.
 
 ### Contents
 
@@ -103,6 +127,7 @@ references/           Facts and boundaries, read on demand
   integrations.md     3rd-party mods (AE2/GT/IC2/…)
 templates/            Optional examples (menu, automation, modem, LAN sync/self-check, remote agent)
 scripts/              Syntax check, API doc sync and search
+tests/manual/         Maintainer in-game fact checks (not included in release packages)
 ```
 
 ### Install
@@ -111,7 +136,7 @@ Prompt:
 
 > Clone https://github.com/Risc11/GTNH-OC-Skill and install it as a skill.
 
-Or download the release package from [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases), extract it, and drop the resulting `opencomputers-lua/` folder into your skills directory.
+Or download the release package from [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases), extract it, and drop the resulting `opencomputers-lua/` folder into the skills directory.
 
 ### Example prompts
 
@@ -119,7 +144,7 @@ Or download the release package from [Releases](https://github.com/Risc11/GTNH-O
 - “Write a simple automation: watch redstone input, drive redstone output.”
 - “Copy a file from my PC into an OC computer, as simply as possible.”
 - “Build the simplest possible modem link between two OC computers.”
-- “This OC program lags / red-screens — help me debug it.”
+- “This OC program lags or reports errors — help me debug it.”
 
 ### Checks
 
@@ -128,6 +153,15 @@ powershell -File scripts/run_checks.ps1 -LuaBin <Lua5.3 dir>
 ```
 
 Script hygiene (ASCII) plus `luac` syntax check only — runtime behavior is verified in-game.
+
+Maintainer check (requires an in-game OC):
+
+```lua
+-- Copy tests/manual/oc_facts.lua into the game via wget or DLink
+oc_facts
+```
+
+Expected output: `RESULT: N passed, 0 failed`. The script checks key facts in `references/` and is not included in release packages.
 
 ### License
 

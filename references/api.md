@@ -29,7 +29,7 @@ local component = require("component")
 
 ## computer（必须 require）
 
-> OpenOS 启动时 `lib/core/boot.lua` 会执行 `_G.computer = nil`（同时清掉 `component`/`process`/`unicode`，见第 94–99 行），程序里必须 `local computer = require("computer")`；直接写 `computer.address()` 会直接红屏。
+> OpenOS 启动时 `lib/core/boot.lua` 会执行 `_G.computer = nil`（同时清掉 `component`/`process`/`unicode`，见第 94–99 行），程序里必须 `local computer = require("computer")`；直接写 `computer.address()` 会直接报错退出。
 
 | API | 说明 |
 |---|---|
@@ -219,7 +219,7 @@ local colors = require("colors")
 -- 双向：colors[0]=="white", colors.blue==11
 ```
 
-`colors` 模块在部分 OpenOS 环境不保证存在（见项目坑位）；只用于调色板索引时，自己定义常量更稳。
+`colors` 模块在部分 OpenOS 环境不保证存在（见项目已知问题）；只用于调色板索引时，自己定义常量更稳。
 
 ```lua
 local kb = require("keyboard")
@@ -250,7 +250,7 @@ kb.keys   -- 按键名→码：back（退格）、delete、enter、numpadenter�
 > | `true` | 0 | `true` |
 > | 数字 `n` | `n` | `n == 0` |
 >
-> 后果：`wget` 失败时是 `return nil, reason`（源码注释就写着"for programs using wget as a function"），`shell.execute("wget …")` 依然返回 `true`；只有 `ls` 这种失败时 `return 1` 的程序才会变成 `false`。差异比"只返回布尔"本身更坑。
+> 后果：`wget` 失败时是 `return nil, reason`（源码注释就写着"for programs using wget as a function"），`shell.execute("wget …")` 依然返回 `true`；只有 `ls` 这种失败时 `return 1` 的程序才会变成 `false`。仅凭返回值判断成败容易误判。
 >
 > 要拿真实 reason，把程序当函数加载：
 >

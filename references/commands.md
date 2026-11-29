@@ -17,7 +17,8 @@
 > `lua` 有三点容易误解：
 > 1. **没有 `-e` 参数**。`lua -e ...` 会把 `-e` 当文件名，报 `could not open -e for reading`（`bin/lua.lua` 只取 `args[1]`）。远程执行片段要先把代码写到 `/tmp/x.lua`，再 `lua /tmp/x.lua`。
 > 2. `lua FILE` 的实际流程是：读文件（去掉开头 `#!` 行）→ `load` → `pcall(script, ...)`；出错打印错误并 `os.exit(false)`。所以它适合跑独立片段，**不适合长期驻留**（要常驻就写自己的程序，用 `rc` 起）。
-> 3. 报错长度不同：交互式 `lua`（无参）用 `xpcall(code, debug.traceback)`，**报错是整段 traceback**；`lua FILE` 用 `pcall`，只有一行 message。做远程执行/日志回传时要限长（我们的 agent 截到 8 KB），否则会占满屏幕/内存。
+> 3. 报错长度不同：交互式 `lua`（无参）用 `xpcall(code, debug.traceback)`，**报错是整段 traceback**；`lua FILE` 用 `pcall`，只有一行 message。做远程执行/日志回传时要限长（参考实现截到 8 KB），否则可能占满屏幕或内存。
+> 4. `lua FILE` 的参数会先经过 `shell.parse`：以 `-` 开头的参数会被当作选项吃掉。要给脚本传选项，写成 `lua FILE -- --list`，或直接执行脚本文件（`/home/bin/foo.lua --list`）。
 
 ## 1. 文件与目录
 
@@ -46,7 +47,7 @@
 | `umount` | `umount PATH` / 按文件系统身份 | 卸载 |
 | `label` | `label FILE [STRING]` / `label -a ADDRESS [STRING]` | 读/改文件系统标签 |
 
-> 看大文件用 `less`，别 `cat`；只要文件名用 `list`，别 `ls`——省预算的小习惯。
+> 看大文件用 `less`，不要用 `cat`；只要文件名用 `list`，不要用 `ls`——省预算的小习惯。
 
 ## 2. 系统、组件与硬件
 
@@ -131,7 +132,7 @@
 
 > 这套是 OC 自己的软件网络栈（网络卡 `network` 组件），**和 `internet` 卡的 HTTP 是两回事**：前者用于 OC↔OC，后者才连真实网络。
 
-## 9. 踩坑提醒
+## 9. 常见问题
 
 - **`lua` 才有交互 Lua 模式**；直接把 Lua 语句粘到 shell 里不会执行。
 - `lua` **没有 `-e`**：`lua -e 'code'` 会把 `-e` 当文件名（报 `could not open -e`），代码要先落盘成 `/tmp/x.lua` 再 `lua /tmp/x.lua`。
