@@ -13,8 +13,7 @@ A DSH skill for OpenComputers / OpenOS / GTNH Lua development.
 
 ### 这是什么
 
-给 AI 用的 **OpenComputers（OC / OpenOS / GTNH 整合包）Lua 开发技能**。核心原则是**先按性能预算选实现，再写代码**，并且**能用游戏自带命令解决就不写 Lua**。
-
+ **OpenComputers（OC / OpenOS / GTNH 整合包）Lua 开发技能**。
 ### 内容
 
 ```text
