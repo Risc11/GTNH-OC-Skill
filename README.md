@@ -34,8 +34,7 @@ templates/            可直接用的模板
   automation.lua      简单轮询自动化（红石/机器/AE）
   modem-service.lua   modem 服务端
   modem-client.lua    modem 最简客户端
-  app/                多文件工程骨架（含安装器）
-scripts/              语法检查、项目脚手架、API 文档同步与检索
+scripts/              语法检查、API 文档同步与检索
 ```
 
 ### 安装
@@ -96,8 +95,7 @@ templates/            Ready-to-use templates
   automation.lua      Simple polling automation (redstone/machine/AE)
   modem-service.lua   Modem server
   modem-client.lua    Minimal modem client
-  app/                Multi-file project skeleton (with installer)
-scripts/              Syntax check, scaffolding, API doc sync and search
+scripts/              Syntax check, API doc sync and search
 ```
 
 ### Install

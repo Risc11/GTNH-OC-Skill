@@ -96,32 +96,11 @@ local shell = require("shell")
 local params, options = shell.parse(...)
 ```
 
-### 安装器
+### 安装
 
-注意：`shell.resolve` 只在 PATH 里找**文件**（会跳过目录），所以多文件程序不能只装成 `/usr/bin/<name>/`；要额外写一个启动器 `/usr/bin/<name>.lua`，这样输入 `name` 才能运行。
+单文件程序直接放 `/usr/bin/<name>.lua` 即可，输入 `name` 就能运行——OC 程序绝大多数是单文件，**优先单文件**。
 
-> 单文件程序直接放 `/usr/bin/<name>.lua` 即可，不需要目录和启动器——OC 程序绝大多数是单文件，**优先单文件**。
-
-```lua
-local fs = require("filesystem")
-local shell = require("shell")
-local args = {...}
-local name = args[1] or "myapp"
-local src = shell.getWorkingDirectory()
-local dst = "/usr/bin/" .. name
-
-fs.makeDirectory(dst)
-for _, f in ipairs({"init.lua", "config.lua", "lib/util.lua"}) do
-  local ok, err = fs.copy(fs.concat(src, f), fs.concat(dst, f))
-  if not ok then print("安装失败: " .. f .. ": " .. tostring(err)); return end
-end
-
--- 关键：启动器必须是文件，否则 shell 找不到 name
-local launcher = "/usr/bin/" .. name .. ".lua"
-local h = fs.open(launcher, "w")
-h:write('dofile("' .. dst .. '/init.lua")\n')
-h:close()
-```
+多文件工程要注意一个坑：`shell.resolve` 只在 PATH 里找**文件**（会跳过目录），所以装成 `/usr/bin/<name>/` 后输入 `name` 找不到，必须额外写一个启动器 `/usr/bin/<name>.lua`，内容为 `dofile("/usr/bin/<name>/init.lua")`。
 
 安装后提示用户运行 `name`，或把 `name` 追加到 `/home/.shrc` 实现开机自启（去重）。
 
@@ -164,16 +143,12 @@ end
 - 写文件前检查目标是否为目录、磁盘空间是否足够（`spaceUsed/spaceTotal`）；
 - 并发写同一文件用 `/tmp/<name>.lock` 加锁（创建失败即认为已有实例），退出时删除。
 
-## 8. 多文件工程的层次
+## 8. 什么时候值得拆成多文件
 
-```text
-myapp/
-  init.lua          -- 入口：pcall + 配置 + 主循环
-  config.lua        -- 默认配置（可被 /etc/myapp.cfg 覆盖）
-  lib/util.lua      -- 日志、断言、路径、字符串
-  lib/ui.lua        -- 屏幕布局与渲染
-  lib/state.lua     -- 业务状态（纯数据，便于单独核对）
-  install.lua       -- 安装到 /usr/bin
-```
+单文件优先。满足以下任一条再拆：
 
-原则：**入口薄、逻辑纯、渲染独立**。`lib/state.lua` 不依赖 `gpu`，可以先在纸面/桌面核对逻辑；`lib/ui.lua` 只做"状态 → 屏幕"的映射。运行行为在游戏内实测。
+- 单文件超过约 400 行，改一处要来回翻；
+- UI 渲染与业务逻辑需要分别核对（状态做成纯数据模块，不依赖 `gpu`）；
+- 同一套日志/路径/工具逻辑要被多个程序复用。
+
+拆的时候保持**入口薄、逻辑纯、渲染独立**：入口只做载入配置与 `xpcall` 兜底；业务状态不依赖 `gpu`，可以先在纸面核对；渲染只做"状态 → 屏幕"的映射。多文件装进 `/usr/bin` 时按上一节补一个启动器。运行行为在游戏内实测。

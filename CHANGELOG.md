@@ -5,6 +5,7 @@
 瘦身与去重 / Slimming and de-duplication。
 
 - 删除多文件工程骨架（`templates/app/`）与 `scripts/new_app.ps1`：OC 程序以单文件为主，多文件+安装器属过度设计。
+- 同步清理文档：README 去掉 `app/` 与"项目脚手架"条目；`references/openos-files.md` 的安装章节改为"单文件优先 + 启动器坑"，多文件章节改为"何时才值得拆文件"的判据（不再给目录模板）。
 - `references/automation.md` 并入 `references/patterns.md` §11（自动化轮询闭环），减少重复。
 - `references/hardware.md` 去掉与 `performance.md` 重复的内存/硬盘/预算表，改为交叉引用。
 - `references/patterns.md` 开头明确：骨架是**一种可行写法**，不是标准结构；结构按任务自行组织，只需满足红线。
