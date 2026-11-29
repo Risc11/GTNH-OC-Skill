@@ -107,7 +107,7 @@ scripts/              Syntax check, scaffolding, API doc sync and search
 
 Prompt:
 
-> Clone [Risc11/GTNH-OC-Skill](https://github.com/Risc11/GTNH-OC-Skill) and install it as a skill.
+> Clone (https://github.com/Risc11/GTNH-OC-Skill and install it as a skill.
 
 Or download `OCskill-v1.0.0.zip` from [Releases](https://github.com/Risc11/GTNH-OC-Skill/releases), extract it, and drop the resulting `opencomputers-lua/` folder into your skills directory.
 
@@ -125,7 +125,7 @@ Or download `OCskill-v1.0.0.zip` from [Releases](https://github.com/Risc11/GTNH-
 powershell -File scripts/run_checks.ps1 -LuaBin <Lua5.3 dir>
 ```
 
-Script hygiene (ASCII) plus `luac` syntax check only. There is **no mock/smoke test layer** — runtime behavior is verified in-game.
+Script hygiene (ASCII) plus `luac` syntax check only. There is — runtime behavior is verified in-game.
 
 ### License
 
