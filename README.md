@@ -32,12 +32,13 @@ references/           按需查阅的事实与边界
   api.md              API 签名与行为、版本差异
   transfer.md         PC → OC 传文件（wget、配置放行、错误文案）
   transfer-lan.md     局域网多文件链路（清单、两段式安装、URL 转义、`.part` 替换、自检）
+  remote-control.md   远端控制（PC 命令桥 + OC agent，可选模式）
   patterns.md         自动化/通信的事实、边界、常见场景、反模式
   openos-files.md     文件系统 API、路径、自启、断电安全
   ui.md               GPU/term 事实、事件签名、成本与降级
   components.md       组件方法清单与开销
   integrations.md     AE2/GT/IC2 等第三方组件
-templates/            可选示例（菜单、自动化、modem、局域网同步/自检）
+templates/            可选示例（菜单、自动化、modem、局域网同步/自检、远端 agent）
 scripts/              语法检查、API 文档同步与检索
 ```
 
@@ -94,12 +95,13 @@ references/           Facts and boundaries, read on demand
   api.md              API signatures and behavior, version differences
   transfer.md         PC → OC file transfer (wget, config allow-list, error messages)
   transfer-lan.md     LAN multi-file sync (manifest, two-stage install, URL escaping, .part replace, self-check)
+  remote-control.md   Remote control (PC command bridge + OC agent, optional)
   patterns.md         Automation/communication facts, boundaries, scenarios, anti-patterns
   openos-files.md     Filesystem API, paths, autostart, power-loss safety
   ui.md               GPU/term facts, event signatures, cost and degradation
   components.md       Component methods and costs
   integrations.md     3rd-party mods (AE2/GT/IC2/…)
-templates/            Optional examples (menu, automation, modem, LAN sync/self-check)
+templates/            Optional examples (menu, automation, modem, LAN sync/self-check, remote agent)
 scripts/              Syntax check, API doc sync and search
 ```
 

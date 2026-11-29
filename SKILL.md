@@ -37,8 +37,10 @@ OC 是**资源受限**环境：每 tick 调用预算、KB 级内存、MB 级磁�
 | 简单自动化 | `references/patterns.md`、`templates/automation.lua` |
 | 常驻服务 / 通信 | `references/patterns.md`、`templates/modem-service.lua`、`modem-client.lua` |
 | 文件导入 / 局域网下载链路 | `references/transfer.md`（先 `wget`）；多文件、可重复同步看 `references/transfer-lan.md` |
+| PC 侧远程下指令 / 回传结果 | `references/remote-control.md`（可选，非默认路径） |
 | 系统工具 / 命令行 | `references/commands.md`（能用自带命令就不写 Lua） |
 | API 签名 / 行为 | `references/api.md`、`references/components.md` |
+| computer API / 关机重启 | `references/api.md`（注意必须 `require("computer")`） |
 | 第三方模组组件 | `references/integrations.md` |
 
 只要合成配方 / 方块参数 / 硬件选购 → 不属于本技能。
@@ -86,6 +88,7 @@ OC 是**资源受限**环境：每 tick 调用预算、KB 级内存、MB 级磁�
 | `references/api.md` | API 签名与行为、版本差异 |
 | `references/transfer.md` | PC→OC 传文件：`wget`、配置放行、错误文案 |
 | `references/transfer-lan.md` | 局域网多文件链路：清单格式、两段式安装、wget 当函数、URL 转义、`.part` 替换 |
+| `references/remote-control.md` | 远端控制（PC 命令桥 + OC agent）：协议、限长、inflight、安全，**可选** |
 | `references/patterns.md` | 自动化与通信的事实、边界、常见场景、反模式 |
 | `references/openos-files.md` | 文件系统 API、路径、自启、断电安全 |
 | `references/ui.md` | GPU/term 事实、事件签名、成本与降级 |

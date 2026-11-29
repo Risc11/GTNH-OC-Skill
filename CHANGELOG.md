@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.2 — 2026-11-30
+
+computer / shell / internet 行为核实，以及远端控制可选模式。
+
+- `references/api.md`：`computer` 段补"必须 `require("computer")`"——`lib/core/boot.lua` 启动时会 `_G.computer = nil`，直接写 `computer.address()` 红屏；`shutdown([reboot])` 写明 `reboot` / `shutdown` 命令就是这么实现的。`shell` 段新增返回值 → exit code 映射表（`false→1`、`nil`/`true→0`、数字原样）：`wget` 失败是 `return nil, reason` 所以仍返回 `true`，`ls` 失败 `return 1` 才是 `false`；新增"捕获命令输出"（重定向到 `/tmp` 再读、8 KB 上限）。`internet` 注意句改写为 `request` 数据非 nil 即 POST、分块迭代器与 `:close()`，并写明 `internet.requestTimeout` 只对 POST 生效。
+- `references/commands.md`：`lua` 补三点——没有 `-e`（`-e` 会当文件名）、`lua FILE` 的读文件→`load`→`pcall`→`os.exit(false)` 流程与"不适合长期驻留"、交互式 `lua` 报错带整段 traceback 需限长；§9 踩坑提醒同步。
+- 新增 `references/remote-control.md`（**可选模式**）：长轮询协议、命令种类、PC 侧单线程桥与 inflight 重投、限长、安全、自检与交付清单。
+- 新增 `templates/ocagent.lua`：agent 参考实现（363 行）；头部示例改通用 `<PC_IP>`，`dlink` 说明指向 `manifest-sync.lua`。
+- `SKILL.md`：适用判据加"computer API / 关机重启"与"PC 侧远程下指令"；参考资料加 `remote-control.md`。
+- `README.md`：内容表同步新增文档与模板说明。
+
 ## 1.1.1 — 2026-11-30
 
 局域网下载链路与 OC 事实修正。

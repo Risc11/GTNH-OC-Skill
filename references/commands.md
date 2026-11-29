@@ -14,6 +14,11 @@
 
 > OpenOS 的 shell（`sh`）是**命令解释器**，不是 Lua 解释器。要跑 Lua 片段：先输 `lua` 回车，或写成 `.lua` 文件再执行——这才是"进入模式"的正确做法。
 
+> `lua` 有三点容易误解：
+> 1. **没有 `-e` 参数**。`lua -e ...` 会把 `-e` 当文件名，报 `could not open -e for reading`（`bin/lua.lua` 只取 `args[1]`）。远程执行片段要先把代码写到 `/tmp/x.lua`，再 `lua /tmp/x.lua`。
+> 2. `lua FILE` 的实际流程是：读文件（去掉开头 `#!` 行）→ `load` → `pcall(script, ...)`；出错打印错误并 `os.exit(false)`。所以它适合跑独立片段，**不适合长期驻留**（要常驻就写自己的程序，用 `rc` 起）。
+> 3. 报错长度不同：交互式 `lua`（无参）用 `xpcall(code, debug.traceback)`，**报错是整段 traceback**；`lua FILE` 用 `pcall`，只有一行 message。做远程执行/日志回传时要限长（我们的 agent 截到 8 KB），否则会占满屏幕/内存。
+
 ## 1. 文件与目录
 
 | 命令 | 用法 | 说明 |
@@ -129,6 +134,7 @@
 ## 9. 踩坑提醒
 
 - **`lua` 才有交互 Lua 模式**；直接把 Lua 语句粘到 shell 里不会执行。
+- `lua` **没有 `-e`**：`lua -e 'code'` 会把 `-e` 当文件名（报 `could not open -e`），代码要先落盘成 `/tmp/x.lua` 再 `lua /tmp/x.lua`。
 - `wget` 不加 `-f` 遇到同名文件会拒绝覆盖。
 - `sha256sum` / `md5sum` 整读进内存；大文件只比 `df` / 文件大小。
 - `flash` 的 EEPROM 只有 4 KB，长程序必须放磁盘。

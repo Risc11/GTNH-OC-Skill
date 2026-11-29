@@ -27,18 +27,20 @@ local component = require("component")
 - 没有 `component.isPrimary` 之外的保证：多个同类组件时用 `proxy`，不要依赖"第一个"。
 - 代理方法本身是表（带 `__call`），`tostring(proxy.method)` 可得到文档；不要把它当普通函数存进表再调用（可以，但直接 `proxy.method(args)` 最清晰）。
 
-## computer
+## computer（必须 require）
+
+> OpenOS 启动时 `lib/core/boot.lua` 会执行 `_G.computer = nil`（同时清掉 `component`/`process`/`unicode`，见第 94–99 行），程序里必须 `local computer = require("computer")`；直接写 `computer.address()` 会直接红屏。
 
 | API | 说明 |
 |---|---|
-| `address()` / `tmpAddress()` | 本机地址 / `/tmp` 文件系统地址（可能 nil） |
+| `address()` / `tmpAddress()` | 本机地址 / 临时文件系统（`/tmp`）地址（可能 nil） |
 | `freeMemory()` / `totalMemory()` | Lua 可用/总内存，单位字节，已缩放 |
-| `uptime()` / `realTime()` | 启动后秒数 / 现实时间戳（秒） |
+| `uptime()` / `realTime()` | 开机秒数（浮点） / 现实时间戳（秒） |
 | `energy()` / `maxEnergy()` | 网络能量缓存 / 上限（可能为 inf） |
 | `pushSignal(name, ...)` | 向本机事件队列压入信号 |
 | `pullSignal([timeout])` | 底层阻塞取信号（OpenOS 的 `event` 已包装） |
 | `users()` / `addUser(name)` / `removeUser(name)` | 授权用户（多返回值） |
-| `shutdown([reboot])` | 关机 / 重启 |
+| `shutdown([reboot])` | 关机；`true` 为重启（`reboot` / `shutdown` 命令就是这么实现的） |
 | `beep([freq[, dur]])` | 蜂鸣（20～2000 Hz） |
 | `getBootAddress()` / `setBootAddress(addr)` | 启动盘 |
 | `isRobot()` | 是否机器人（OpenOS 补丁） |
@@ -180,7 +182,9 @@ local internet = require("internet")
 | `internet.open(address[, port])` | 缓冲 TCP 流，`read` 阻塞，支持 `:setTimeout(sec)` |
 | `internet.socket(address[, port])` | 原始 TCP 套接字，`read` 非阻塞（无数据返回 nil） |
 
-注意：需要因特网卡（2 级插槽）；网络请求必须设超时，避免永久阻塞；响应体分块读取，不要无限拼接。
+注意：需要因特网卡（2 级插槽）。`internet.request` 的 `data` 非 nil 即 POST，返回分块迭代器，用完/读完 `:close()`。
+
+超时事实：配置项 `internet.requestTimeout`（秒，0 = 不限）**只对 POST 生效**——`InternetCard.scala` 里 `setReadTimeout` 只在 `post.isDefined` 分支调用；GET（`wget` 走的就是 GET）没有读超时，不能靠这个键兜底，永久阻塞风险要自己处理。响应体分块读取，不要无限拼接。
 
 ## text 与 unicode
 
@@ -237,12 +241,45 @@ kb.keys   -- 按键名→码：back（退格）、delete、enter、numpadenter�
 | `shell.getWorkingDirectory/setWorkingDirectory` | 当前目录 |
 | `shell.getAlias/setAlias/aliases` | 别名 |
 
-> **不要用 `shell.execute` 判断下载/命令成败**。要拿真实 reason，把程序当函数加载：
+> **不要拿 `shell.execute` 的 `true/false` 当统一成败判断**。`sh` 把程序返回值按 `lib/sh.lua` 的 `command_result_as_code` 映射成 exit code：
+>
+> | 程序返回 | exit code | `shell.execute` |
+> |---|---|---|
+> | `false` | 1 | `false` |
+> | `nil`（含 `return nil, reason`） | **0** | **`true`** |
+> | `true` | 0 | `true` |
+> | 数字 `n` | `n` | `n == 0` |
+>
+> 后果：`wget` 失败时是 `return nil, reason`（源码注释就写着"for programs using wget as a function"），`shell.execute("wget …")` 依然返回 `true`；只有 `ls` 这种失败时 `return 1` 的程序才会变成 `false`。差异比"只返回布尔"本身更坑。
+>
+> 要拿真实 reason，把程序当函数加载：
 >
 > ```lua
 > local chunk = loadfile(assert(shell.resolve("wget", "lua")))
 > local ok, reason = chunk("-f", "-Q", url, dest)   -- true 或 nil, reason
 > ```
+
+### 捕获命令输出
+
+`shell.execute` 拿不到 stdout/stderr。要取输出，让 `sh` 重定向到文件再读：
+
+```lua
+local fs = require("filesystem")
+local shell = require("shell")
+
+local out = "/tmp/cmd.out"
+fs.remove(out)
+local exitOk = shell.execute(cmd .. " > " .. out .. " 2>&1")  -- 只是 exit code
+
+local size = fs.size(out) or 0                 -- 文件不存在也是 0
+local f = io.open(out, "rb")
+local text = f and f:read(8000) or ""          -- 单次读上限 8000 字节
+if f then f:close() end
+fs.remove(out)
+-- size > 8000 说明输出被截断；/tmp 总容量只有 64 KB，别往那里堆大文件
+```
+
+注意：`exitOk`/`text` 各自独立——重定向后 `shell.execute` 仍只反映 exit code，`text` 可能为空也可能非空。
 
 ## thread 与 process
 
