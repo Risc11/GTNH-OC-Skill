@@ -17,16 +17,7 @@ A DSH skill for OpenComputers / OpenOS / GTNH Lua development.
 
 ### 设计原则
 
-- 只提供三类内容：**事实**（API、预算、命令、常见问题）、**硬约束**（违反会失败）、**可选项**（按需求升级）。
-- 不规定实现方向：没有必须照抄的骨架、代码风格或目录结构；简单需求不需要状态机、配置层、日志轮转。
-- 保留标准：删掉它会让模型更容易写错（事实）→ 保留；只是规定"怎么写"（处方/风格）→ 不收。
-
-### 写作规范
-
-- 术语统一：OpenComputers（OC）、OpenOS、GTNH、因特网卡（Internet Card）、配置项、实测、参考实现、可选。
-- 句式：事实用陈述句；建议用“建议 / 可 / 宜”；避免第二人称和口语（坑、翻车、红屏、别、其实）。
-- 格式：中英文之间加空格；命令、路径、API 用行内代码；每个 reference 只写事实与边界，不规定实现风格。
-- 版本：README、CHANGELOG、release tag 三处保持一致。
+- 只提供三类内容：**事实**（API、预算、命令、常见问题）。
 
 ### 内容
 
@@ -39,7 +30,7 @@ references/           按需查阅的事实与边界
   api.md              API 签名与行为、版本差异
   transfer.md         PC → OC 传文件（wget、配置放行、错误文案）
   transfer-lan.md     局域网多文件链路（清单、两段式安装、URL 转义、`.part` 替换、自检）
-  remote-control.md   远端控制（PC 命令桥 + OC agent，可选模式）
+  remote-control.md   远端控制
   patterns.md         自动化/通信的事实、边界、常见场景、反模式
   openos-files.md     文件系统 API、路径、自启、断电安全
   ui.md               GPU/term 事实、事件签名、成本与降级
@@ -77,7 +68,7 @@ powershell -File scripts/run_checks.ps1 -LuaBin <Lua5.3目录>
 维护者自检（需游戏内 OC）：
 
 ```lua
--- 把 tests/manual/oc_facts.lua 通过 wget 或 DLink 放进游戏内路径
+-- 把 tests/manual/oc_facts.lua 通过 wget
 oc_facts
 ```
 
@@ -99,14 +90,7 @@ A **DSH skill for OpenComputers (OC / OpenOS / GTNH) Lua development**.
 
 - Only three kinds of content: **facts** (APIs, budgets, commands, common issues), **hard constraints** (violate them and the program fails), and **optional choices** (upgrade per need).
 - No prescribed direction: no mandatory skeleton, code style, or directory layout; simple needs do not call for a state machine, config layer, or log rotation.
-- Keep rule: if removing it makes the model more likely to write wrong code (a fact) → keep; if it only dictates *how* to write (a prescription/style) → drop.
-
-### Writing conventions
-
-- Terms: OpenComputers (OC), OpenOS, GTNH, Internet Card, config option, measured, reference implementation, optional.
-- Sentences: state facts in the declarative form; use "should / can" for recommendations; avoid second person and colloquialisms.
-- Format: space between CJK and Latin text; code for commands, paths, and APIs; each reference contains facts and boundaries only.
-- Version: keep README, CHANGELOG, and the release tag in sync.
+- Keep rule: if removing it makes the model more likely to write wrong code (a fact) → keep; if it only dictates _how_ to write (a prescription/style) → drop.
 
 ### Contents
 
